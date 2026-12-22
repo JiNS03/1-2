@@ -3,7 +3,7 @@
 보드게임 룰을 **준비 · 진행 방법 · 승리 조건** 세 단계로 정리해서 보여 주는 사이트입니다.
 룰을 직접 등록 · 수정 · 삭제할 수 있고, 데이터는 Supabase에 저장됩니다.
 
-- **배포 URL**: https://1-2-dvh1.vercel.app
+- **배포 URL**: https://jins03-1-2.vercel.app
 - **저장소**: https://github.com/JiNS03/1-2
 
 ## 기술 스택
