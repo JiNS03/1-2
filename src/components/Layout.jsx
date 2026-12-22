@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { isRemote } from "../lib/supabase.js";
+import { Dice } from "./Dice.jsx";
 
 const NAV = [
   { to: "/", label: "홈", end: true },
@@ -17,7 +18,10 @@ export const Layout = () => (
     <header className="site-header">
       <div className="container site-header__inner">
         <NavLink to="/" className="logo">
-          <span aria-hidden="true">🎲</span> 룰북
+          <Dice value={5} size={30} color="#c2541c" pipColor="#fff" />
+          <span>
+            룰북<small>RULEBOOK</small>
+          </span>
         </NavLink>
         <nav aria-label="주요 메뉴">
           <ul className="nav">
@@ -44,7 +48,10 @@ export const Layout = () => (
     </main>
 
     <footer className="site-footer">
-      <div className="container">룰북 · 보드게임 룰을 쉽게 · Codyssey 1-2</div>
+      <div className="container site-footer__inner">
+        <span>🎲 룰북 · 보드게임 룰을 쉽게</span>
+        <span>Codyssey 1-2</span>
+      </div>
     </footer>
   </div>
 );
