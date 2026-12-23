@@ -37,7 +37,8 @@
   --shadow: 0 2px 0 rgb(60 40 20 / 8%), 0 10px 24px rgb(60 40 20 / 10%);
   --shadow-lift: 0 4px 0 rgb(60 40 20 / 10%), 0 18px 36px rgb(60 40 20 / 18%);
   --font: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
-  --font-display: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --font-display: "Bagel Fat One", "Jua", "Noto Sans KR", sans-serif; /* 제목: 통통한 장난감 글씨 */
+  --font-ui: "Jua", "Noto Sans KR", sans-serif; /* 버튼 · 메뉴 · 라벨: 동글동글 */
   color-scheme: light;
 }
 
@@ -80,6 +81,25 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--c-yellow);
   outline-offset: 2px;
+}
+
+/* 버튼 · 메뉴 · 라벨류는 Jua (긴 본문은 Noto Sans KR 유지) */
+.btn,
+.nav__link,
+.badge,
+.game-meta,
+.game-card__cat,
+.field__label,
+.filter-bar,
+.filter-bar__count,
+.form-preview__label,
+.toast,
+.state__title,
+.link-button,
+.detail-date,
+.site-footer {
+  font-family: var(--font-ui);
+  font-weight: 400;
 }
 
 .sr-only {
@@ -701,48 +721,453 @@ textarea {
 }
 
 /* =========================================================
-   홈 — 히어로 (펠트 테이블)
+   홈 — 게임 박스 표지
    ========================================================= */
-.hero {
+.box-cover {
+  position: relative;
   display: grid;
   gap: 2rem;
   align-items: center;
-  padding: 1.5rem 0 3rem;
+  padding: 2rem 1.5rem;
+  background: var(--c-paper);
+  border: 3px solid var(--c-ink);
+  border-radius: 22px;
+  box-shadow: 10px 10px 0 var(--c-ink);
+  overflow: hidden;
 }
 
-.hero__eyebrow {
-  font-size: 0.8rem;
-  font-weight: 900;
-  letter-spacing: 0.25em;
-  color: var(--c-felt);
+/* 박스 모서리 리본 */
+.box-cover::before {
+  content: "NEW!";
+  position: absolute;
+  top: 22px;
+  left: -42px;
+  width: 160px;
+  padding: 0.25rem 0;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: var(--c-ink);
+  background: var(--c-yellow);
+  border-block: 2px solid var(--c-ink);
+  transform: rotate(-45deg);
 }
 
-.hero__title {
-  margin-top: 0.5rem;
+.box-cover__edition {
+  display: inline-block;
+  padding: 0.2rem 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  color: #fff;
+  background: var(--c-felt);
+  border-radius: 999px;
+}
+
+.box-cover__title {
+  margin-top: 0.75rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-size: clamp(2.6rem, 6vw, 4.3rem);
   line-height: 1.12;
+  letter-spacing: -0.01em;
+  -webkit-text-stroke: 1px var(--c-ink);
+  text-shadow: 4px 4px 0 var(--c-yellow);
 }
 
-.hero__title strong {
+.box-cover__title strong {
   font-weight: 400;
   color: var(--c-primary);
-  background: linear-gradient(transparent 62%, rgb(242 182 50 / 55%) 62%);
 }
 
-.hero__desc {
+.box-cover__desc {
   max-width: 32rem;
-  margin-top: 1.1rem;
+  margin-top: 1rem;
   font-size: 1.05rem;
   color: var(--c-muted);
 }
 
-.hero__actions {
+/* 박스 뒷면 정보 (인원 · 시간 · 연령) */
+.box-cover__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.box-cover__specs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  background: #fff;
+  border: 2px solid var(--c-ink);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--c-ink);
+}
+
+.box-cover__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-  margin-top: 1.9rem;
+  margin-top: 1.75rem;
+}
+
+/* 섹션 제목: 박스 옆면 라벨 */
+.section-title {
+  display: grid;
+  gap: 0.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-title__kicker {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  color: var(--c-primary);
+}
+
+.section-title h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+  line-height: 1.2;
+}
+
+/* ---------- 오늘의 게임: 주사위 굴리기 ---------- */
+.roller {
+  display: grid;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.roller__table {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.5rem;
+  min-height: 260px;
+  padding: 2rem 1rem;
+  background: radial-gradient(circle at 50% 40%, var(--c-felt-light), var(--c-felt) 65%, var(--c-felt-dark));
+  border: 10px solid var(--c-wood);
+  border-radius: 24px;
+  box-shadow: inset 0 0 30px rgb(0 0 0 / 35%), 0 10px 0 #5e3c20;
+}
+
+.roller__dice {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-end;
+  height: 100px;
+}
+
+.roller__dice .dice:first-child:not(.dice--rolling) {
+  transform: rotate(-10deg);
+}
+
+.roller__dice .dice:last-child:not(.dice--rolling) {
+  transform: rotate(14deg);
+}
+
+.roller__button {
+  font-size: 1.15rem;
+  padding-inline: 1.6rem;
+  --btn-bg: var(--c-yellow);
+  --btn-edge: #9a6c08;
+  --btn-fg: var(--c-ink);
+}
+
+.roller__result {
+  display: grid;
+}
+
+.roller__placeholder {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  color: var(--c-muted);
+  border: 3px dashed var(--c-border);
+  border-radius: var(--radius);
+}
+
+.roller__placeholder span {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 120px;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  color: #fff;
+  background: var(--c-felt);
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 10%) 0 8px, transparent 8px 16px);
+  border: 3px solid var(--c-ink);
+  border-radius: 12px;
+  box-shadow: 0 5px 0 var(--c-ink);
+  transform: rotate(-5deg);
+}
+
+.roller__card {
+  display: grid;
+  gap: 0.6rem;
+  animation: flip-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.roller__label {
+  font-family: var(--font-ui);
+  font-size: 1.2rem;
+  color: var(--c-primary);
+}
+
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: perspective(800px) rotateY(80deg) scale(0.9);
+  }
+}
+
+/* ---------- 플레이 방법: 보드판 칸 ---------- */
+.board-path {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+  background: var(--c-wood);
+  border-radius: 18px;
+  box-shadow: 0 8px 0 #5e3c20;
+}
+
+.board-path__tile {
+  --tile: var(--c-ink);
+  position: relative;
+  min-height: 150px;
+  background: var(--c-paper);
+  border: 2px solid var(--c-ink);
+  margin: -1px;
+}
+
+.board-path__tile:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.board-path__tile:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.board-path__link {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  height: 100%;
+  padding: 0 0.8rem 0.9rem;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+
+/* 칸 윗부분 색 띠 (모노폴리 칸처럼) */
+.board-path__link::before {
+  content: "";
+  display: block;
+  height: 30px;
+  margin: 0 -0.8rem 0.4rem;
+  background: var(--tile);
+  border-bottom: 2px solid var(--c-ink);
+}
+
+a.board-path__link:hover {
+  transform: translateY(-6px);
+}
+
+.board-path__num {
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: #fff;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 30%);
+}
+
+.board-path__link strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+}
+
+.board-path__desc {
+  font-size: 0.85rem;
+  color: var(--c-muted);
+}
+
+.board-path__tile--start,
+.board-path__tile--goal {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.board-path__tile--start {
+  color: #fff;
+  background: var(--c-primary);
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 12%) 0 10px, transparent 10px 20px);
+}
+
+.board-path__tile--start strong,
+.board-path__tile--goal strong {
+  font-weight: 400;
+}
+
+.board-path__tile--goal {
+  color: var(--c-ink);
+  /* 체커 깃발 무늬 */
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #2a221a 25%, transparent 25%, transparent 75%, #2a221a 75%),
+    linear-gradient(45deg, #2a221a 25%, transparent 25%, transparent 75%, #2a221a 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+.board-path__tile--goal > * {
+  padding: 0.1rem 0.6rem;
+  background: var(--c-yellow);
+  border: 2px solid var(--c-ink);
+  border-radius: 8px;
+}
+
+.board-path__tile--goal > span {
+  font-size: 1.6rem;
+  border-radius: 50%;
+}
+
+/* START 칸에 서 있는 말 */
+.board-path__pawn {
+  position: relative;
+  width: 30px;
+  height: 42px;
+  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 35%));
+  animation: hop 1.6s ease-in-out infinite;
+}
+
+.board-path__pawn::before,
+.board-path__pawn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: var(--c-yellow);
+  border: 2px solid var(--c-ink);
+}
+
+.board-path__pawn::before {
+  top: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.board-path__pawn::after {
+  bottom: 0;
+  width: 30px;
+  height: 27px;
+  border-radius: 50% 50% 8px 8px / 70% 70% 8px 8px;
+}
+
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ---------- 카테고리: 손에 쥔 카드 패 ---------- */
+.card-hand {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 1.5rem 0 0.5rem;
+  list-style: none;
+}
+
+.card-hand li {
+  --i: 0;
+  margin-inline: -10px;
+  transform: rotate(calc(var(--i) * 6deg)) translateY(calc(var(--i) * var(--i) * 4px));
+  transform-origin: 50% 120%;
+  transition: transform 0.2s;
+}
+
+.card-hand li:hover,
+.card-hand li:focus-within {
+  z-index: 2;
+  transform: rotate(0) translateY(-22px) scale(1.06);
+}
+
+.play-card {
+  --cat: var(--c-ink);
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  width: 130px;
+  height: 182px;
+  text-decoration: none;
+  background: #fffdf7;
+  border: 3px solid var(--c-ink);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 var(--c-ink), inset 0 0 0 6px #fffdf7, inset 0 0 0 8px var(--cat);
+}
+
+.play-card__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 2rem;
+  background: var(--cat);
+  border: 2px solid var(--c-ink);
+  border-radius: 50%;
+}
+
+.play-card__name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--c-ink);
+}
+
+.play-card__corner {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--cat);
+}
+
+.play-card__corner--bottom {
+  top: auto;
+  left: auto;
+  bottom: 12px;
+  right: 14px;
+  transform: rotate(180deg);
 }
 
 .hero__table {
@@ -903,58 +1328,14 @@ textarea {
 }
 
 .home-section {
-  margin-top: 2.5rem;
+  margin-top: 3.5rem;
 }
 
 .home-section__head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.home-section__title {
-  margin-bottom: 1rem;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.7rem;
-}
-
-.home-section__head .home-section__title {
-  margin-bottom: 0;
-}
-
-.cat-tiles {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cat-tile {
-  display: grid;
-  justify-items: center;
-  gap: 0.3rem;
-  padding: 1rem 0.5rem;
-  font-weight: 800;
-  text-decoration: none;
-  background: var(--c-paper);
-  border: 2px solid var(--c-ink);
-  border-radius: var(--radius);
-  box-shadow: 0 5px 0 var(--cat);
-  transition: transform 0.15s, background 0.15s, color 0.15s;
-}
-
-.cat-tile span {
-  font-size: 1.8rem;
-}
-
-.cat-tile:hover {
-  color: #fff;
-  background: var(--cat);
-  transform: translateY(-3px);
+  gap: 1rem;
 }
 
 /* =========================================================
@@ -1498,10 +1879,14 @@ textarea.field__control {
    반응형
    ========================================================= */
 @media (min-width: 900px) {
-  .hero {
+  .box-cover {
     grid-template-columns: 1.05fr 1fr;
     gap: 3rem;
-    padding-top: 2.5rem;
+    padding: 3rem 2.5rem 3rem 3.5rem;
+  }
+
+  .roller {
+    grid-template-columns: 1fr 1fr;
   }
 
   .form-layout {
@@ -1528,8 +1913,40 @@ textarea.field__control {
 }
 
 @media (max-width: 760px) {
-  .cat-tiles {
+  /* 보드판: 2줄로 꺾어서 */
+  .board-path {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .board-path__tile,
+  .board-path__tile:first-child,
+  .board-path__tile:last-child {
+    border-radius: 0;
+    min-height: 130px;
+  }
+
+  /* 카드 패: 가로로 밀어서 보기 */
+  .card-hand {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 1.5rem 1rem 1rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .card-hand li {
+    margin-inline: 4px;
+    transform: none;
+    scroll-snap-align: center;
+  }
+
+  .play-card {
+    width: 112px;
+    height: 156px;
+  }
+
+  .box-cover {
+    padding-top: 3.25rem; /* NEW! 리본과 겹치지 않게 */
+    box-shadow: 6px 6px 0 var(--c-ink);
   }
 
   .rulebook__head {

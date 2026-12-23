@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AsyncView } from "../src/components/AsyncView.jsx";
 import { GameForm } from "../src/components/GameForm.jsx";
 import { FilterBar } from "../src/components/FilterBar.jsx";
+import { DiceRoller } from "../src/components/DiceRoller.jsx";
 import { EMPTY_GAME } from "../src/lib/validate.js";
 import { EMPTY_FILTER } from "../src/lib/filterGames.js";
 
@@ -64,6 +65,21 @@ describe("GameForm", () => {
     expect(screen.getByRole("button", { name: /저장 중/ })).toBeDisabled();
     expect(screen.getByText(/저장에 실패했습니다/)).toBeInTheDocument();
     expect(screen.getByText(/권한 없음/)).toBeInTheDocument();
+  });
+});
+
+describe("DiceRoller", () => {
+  test("굴리면 굴리는 중 표시 → 게임 하나가 카드로 나온다", async () => {
+    const games = [
+      { id: "1", title: "오목", summary: "s", category: "전략", difficulty: "easy", playersMin: 2, playersMax: 2, playTime: 15 },
+    ];
+    wrap(<DiceRoller games={games} />);
+    expect(screen.getByText(/주사위를 굴려서/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "주사위 굴리기" }));
+    expect(screen.getByRole("button", { name: "데굴데굴…" })).toBeDisabled();
+    expect(await screen.findByText("오늘의 게임은…")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /오목/ })).toHaveAttribute("href", "/games/1");
+    expect(screen.getByRole("button", { name: "한 번 더 굴리기" })).toBeEnabled();
   });
 });
 
