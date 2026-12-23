@@ -6,7 +6,7 @@ import { Dice } from "./Dice.jsx";
 const NAV = [
   { to: "/", label: "홈", end: true },
   { to: "/games", label: "룰 목록", end: true },
-  { to: "/games/new", label: "룰 등록" },
+  { to: "/games/new", label: "룰 올리기" },
   { to: "/about", label: "소개" },
 ];
 
@@ -33,10 +33,8 @@ const LayoutView = () => (
     <header className="site-header">
       <div className="container site-header__inner">
         <NavLink to="/" className="logo">
-          <Dice value={5} size={30} color="#c2541c" pipColor="#fff" />
-          <span>
-            룰북<small>RULEBOOK</small>
-          </span>
+          <Dice value={5} size={28} color="#e8735a" pipColor="#fff" />
+          <span>룰북</span>
         </NavLink>
         <nav aria-label="주요 메뉴">
           <ul className="nav">
@@ -64,7 +62,7 @@ const LayoutView = () => (
 
     <footer className="site-footer">
       <div className="container site-footer__inner">
-        <span>🎲 룰북 · 보드게임 룰을 쉽게</span>
+        <span>룰북 · 함께 만드는 보드게임 룰 모음</span>
         <span>Codyssey 1-2</span>
       </div>
     </footer>

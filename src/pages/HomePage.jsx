@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useGames } from "../hooks/useGames.js";
 import { CATEGORIES, categoryTheme } from "../lib/constants.js";
 import { AsyncView } from "../components/AsyncView.jsx";
-import { BoardPath } from "../components/BoardPath.jsx";
 import { Button } from "../components/Button.jsx";
 import { Dice } from "../components/Dice.jsx";
 import { DiceRoller } from "../components/DiceRoller.jsx";
@@ -11,92 +10,60 @@ import { EmptyState } from "../components/EmptyState.jsx";
 import { GameList } from "../components/GameList.jsx";
 import { SearchBox } from "../components/SearchBox.jsx";
 
-const HOW_TO = [
-  { title: "고르기", desc: "검색 · 카테고리 · 인원", to: "/games", color: "#2b59c3" },
-  { title: "읽기", desc: "준비 → 진행 → 승리", to: "/games", color: "#1f9e6e" },
-  { title: "플레이", desc: "친구들과 바로 시작", color: "#f2b632" },
-  { title: "등록", desc: "아는 룰 공유하기", to: "/games/new", color: "#d9423a" },
-];
-
-/** 섹션 제목: 게임 박스 옆면 라벨처럼 */
-const SectionTitle = ({ id, kicker, children }) => (
-  <div className="section-title">
-    <span className="section-title__kicker">{kicker}</span>
-    <h2 id={id}>{children}</h2>
-  </div>
-);
+const HOME_LIMIT = 6;
 
 /**
- * 홈 — "룰을 빨리 찾는 것"이 가장 앞에 오도록 배치
- * 1) 표지 + 검색창(첫 화면에서 바로 찾기)  2) 카테고리 바로가기  3) 최근 룰
- * 4) 주사위 추천(고민될 때)  5) 사용법(처음 온 사람용)
+ * 홈 — 보드게임 카페 메뉴판처럼
+ * 인사 + 검색 → 카테고리 → 게임 목록 → (고민되면) 주사위 → 룰 나눠 주기
  */
 export const HomePage = () => {
   const { games, status, error, reload } = useGames();
-  const recent = useMemo(() => games.slice(0, 3), [games]);
-  // 카테고리별 개수: 비어 있는 카테고리는 눌러도 허탕이므로 개수를 같이 보여 준다
+  const shown = useMemo(() => games.slice(0, HOME_LIMIT), [games]);
   const counts = useMemo(
     () => Object.fromEntries(CATEGORIES.map((c) => [c, games.filter((g) => g.category === c).length])),
     [games],
   );
   const suggestions = useMemo(() => games.slice(0, 3).map((g) => g.title), [games]);
+  const ready = status === "success";
 
   return (
     <>
-      {/* ---------- 1. 표지 + 검색 ---------- */}
-      <section className="box-cover">
-        <div className="box-cover__text">
-          <p className="box-cover__edition">보드게임 룰 가이드</p>
-          <h1 className="box-cover__title">
-            룰북 없이도
+      {/* ---------- 인사 + 검색 ---------- */}
+      <section className="welcome">
+        <div className="welcome__text">
+          <p className="welcome__hello">어서 오세요 👋</p>
+          <h1 className="welcome__title">오늘은 어떤 게임 할까요?</h1>
+          <p className="welcome__desc">
+            두꺼운 설명서는 덮어 두세요.
             <br />
-            <strong>3분이면 시작!</strong>
-          </h1>
-          <p className="box-cover__desc">준비 · 진행 · 승리 조건 세 단계로 정리한 보드게임 룰을 찾아보세요.</p>
+            준비하는 법, 하는 법, 이기는 법만 쏙쏙 골라 정리해 뒀어요.
+          </p>
           <SearchBox suggestions={suggestions} />
-          <div className="box-cover__actions">
-            <Button to="/games" variant="secondary">
-              전체 룰 보기{status === "success" && ` (${games.length})`}
-            </Button>
-            <Button to="/games/new" variant="ghost">
-              + 룰 등록하기
-            </Button>
-          </div>
         </div>
-
-        <div className="hero__table" aria-hidden="true">
-          <div className="hero__board">
-            {Array.from({ length: 16 }, (_, i) => (
-              <span key={i} />
-            ))}
-          </div>
-          <Dice value={6} size={64} className="hero__dice hero__dice--a" />
-          <Dice value={3} size={52} color="#d9423a" pipColor="#fff" className="hero__dice hero__dice--b" />
-          <span className="hero__pawn hero__pawn--red" />
-          <span className="hero__pawn hero__pawn--blue" />
-          <span className="hero__pawn hero__pawn--yellow" />
-          <span className="hero__card hero__card--1">♠</span>
-          <span className="hero__card hero__card--2">♥</span>
-          <span className="hero__token">★</span>
+        <div className="welcome__art" aria-hidden="true">
+          <Dice value={5} size={76} className="welcome__dice welcome__dice--a" />
+          <Dice value={2} size={58} color="#e8735a" pipColor="#fff" className="welcome__dice welcome__dice--b" />
+          <span className="welcome__pawn" />
+          <span className="welcome__meeple">♟</span>
         </div>
       </section>
 
-      {/* ---------- 2. 카테고리 ---------- */}
+      {/* ---------- 카테고리 ---------- */}
       <section className="home-section" aria-labelledby="cat-title">
-        <SectionTitle id="cat-title" kicker="PICK A CARD">
-          카테고리로 찾기
-        </SectionTitle>
-        <ul className="card-row">
+        <h2 id="cat-title" className="section-head">
+          어떤 게임이 끌리세요?
+        </h2>
+        <ul className="cat-chips">
           {CATEGORIES.map((c) => {
             const theme = categoryTheme(c);
             return (
-              <li key={c} style={{ "--cat": theme.color }}>
-                <Link to={`/games?category=${encodeURIComponent(c)}`} className="play-card">
-                  <span className="play-card__icon" aria-hidden="true">
+              <li key={c}>
+                <Link to={`/games?category=${encodeURIComponent(c)}`} className="cat-chip" style={{ "--cat": theme.color }}>
+                  <span className="cat-chip__icon" aria-hidden="true">
                     {theme.icon}
                   </span>
-                  <span className="play-card__name">{c}</span>
-                  {status === "success" && <span className="play-card__count">{counts[c]}개</span>}
+                  <span className="cat-chip__name">{c}</span>
+                  {ready && <span className="cat-chip__count">{counts[c]}</span>}
                 </Link>
               </li>
             );
@@ -104,43 +71,52 @@ export const HomePage = () => {
         </ul>
       </section>
 
-      {/* ---------- 3. 최근 룰 ---------- */}
-      <section className="home-section" aria-labelledby="recent-title">
-        <div className="home-section__head">
-          <SectionTitle id="recent-title" kicker="NEW ARRIVALS">
-            최근 등록된 룰
-          </SectionTitle>
-          <Button to="/games" variant="ghost">
-            전체 보기 →
-          </Button>
+      {/* ---------- 게임 목록 ---------- */}
+      <section className="home-section" aria-labelledby="list-title">
+        <div className="section-row">
+          <h2 id="list-title" className="section-head">
+            지금 볼 수 있는 룰{ready && <small> {games.length}개</small>}
+          </h2>
+          {games.length > HOME_LIMIT && (
+            <Link to="/games" className="more-link">
+              전부 보기 →
+            </Link>
+          )}
         </div>
         <AsyncView
           status={status}
           error={error}
           onRetry={reload}
-          isEmpty={recent.length === 0}
-          empty={<EmptyState message="아직 등록된 룰이 없습니다." action={<Button to="/games/new">첫 룰 등록하기</Button>} />}
+          isEmpty={shown.length === 0}
+          empty={<EmptyState message="아직 등록된 룰이 없어요." action={<Button to="/games/new">첫 번째 룰 올리기</Button>} />}
         >
-          {() => <GameList games={recent} />}
+          {() => <GameList games={shown} />}
         </AsyncView>
       </section>
 
-      {/* ---------- 4. 주사위 추천 ---------- */}
-      {status === "success" && games.length > 0 && (
-        <section className="home-section" aria-labelledby="roll-title">
-          <SectionTitle id="roll-title" kicker="ROLL THE DICE">
-            뭘 할지 고민된다면?
-          </SectionTitle>
+      {/* ---------- 주사위 추천 ---------- */}
+      {ready && games.length > 1 && (
+        <section className="home-section pick" aria-labelledby="pick-title">
+          <div className="pick__text">
+            <h2 id="pick-title" className="section-head">
+              뭘 할지 못 정하겠다면
+            </h2>
+            <p>주사위한테 맡겨 보세요. 하나 골라 드릴게요.</p>
+          </div>
           <DiceRoller games={games} />
         </section>
       )}
 
-      {/* ---------- 5. 사용법 ---------- */}
-      <section className="home-section" aria-labelledby="how-title">
-        <SectionTitle id="how-title" kicker="HOW TO PLAY">
-          이렇게 즐겨요
-        </SectionTitle>
-        <BoardPath steps={HOW_TO} />
+      {/* ---------- 룰 나눠 주기 ---------- */}
+      <section className="home-section contribute">
+        <span className="contribute__icon" aria-hidden="true">
+          ✍️
+        </span>
+        <div>
+          <h2 className="contribute__title">찾는 게임이 없나요?</h2>
+          <p>알고 있는 게임이 있다면 룰을 나눠 주세요. 다음 사람이 덜 헤맬 거예요.</p>
+        </div>
+        <Button to="/games/new">룰 올리기</Button>
       </section>
     </>
   );
