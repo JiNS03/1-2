@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigationType } from "react-router-do
 import { isRemote } from "../lib/supabase.js";
 import { Dice } from "./Dice.jsx";
 import { SideMenu } from "./SideMenu.jsx";
+import { DicePopup } from "./DicePopup.jsx";
 
 /** 헤더에는 가장 많이 쓰는 두 곳만. 나머지는 옆 메뉴에 */
 const NAV = [
@@ -24,6 +25,8 @@ export const Layout = () => {
   useScrollTopOnNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const [diceOpen, setDiceOpen] = useState(false);
+  const closeDice = useCallback(() => setDiceOpen(false), []);
 
   return (
     <div className="app">
@@ -46,6 +49,10 @@ export const Layout = () => {
                 </li>
               ))}
             </ul>
+            <button type="button" className="dice-button" aria-haspopup="dialog" aria-expanded={diceOpen} onClick={() => setDiceOpen(true)}>
+              <Dice value={3} size={20} color="#fff" pipColor="#3b322a" />
+              <span>주사위</span>
+            </button>
             <button type="button" className="menu-button" aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <span className="menu-button__bars" aria-hidden="true" />
               메뉴
@@ -72,6 +79,7 @@ export const Layout = () => {
       </footer>
 
       <SideMenu open={menuOpen} onClose={closeMenu} />
+      <DicePopup open={diceOpen} onClose={closeDice} />
     </div>
   );
 };
