@@ -64,10 +64,12 @@ describe("앱 흐름 (라우팅 → 상태 → 렌더링)", () => {
     expect(screen.getAllByRole("article")).toHaveLength(1);
   });
 
-  test("홈 카테고리 카드 → 그 카테고리로 걸러진 목록", async () => {
+  test("메뉴 → 카테고리 → 그 카테고리로 걸러진 목록, 메뉴는 닫힌다", async () => {
     const user = userEvent.setup();
     renderApp("/");
+    await user.click(screen.getByRole("button", { name: "메뉴" }));
     await user.click(await screen.findByRole("link", { name: /^추리/ }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await screen.findByText("마피아");
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByLabelText("카테고리")).toHaveValue("추리");
