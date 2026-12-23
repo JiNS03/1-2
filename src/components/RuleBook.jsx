@@ -5,11 +5,22 @@ import { RuleSteps } from "./RuleSteps.jsx";
 
 /**
  * 룰 설명 본문 — 상세 페이지와 폼 미리보기가 같은 컴포넌트를 쓴다.
- * 표지 사진이 있으면 머리말 위에 크게, 없으면 카테고리 아이콘.
- * 각 단계에 그림이 있으면 글 옆(휴대폰은 아래)에 함께 보여 준다.
+ * 순서: 표지 → 이름 · 정보 → 목표 → (목차) → 준비 → 차례 진행 → 특수 규칙 → 끝 · 승리 → 팁 → 한 판 예시
+ * 비어 있는 선택 칸은 숨기고, 미리보기에서는 필수 칸만 자리를 보여 준다.
  */
+const SECTIONS = [
+  { key: "setup", image: "setupImage", tone: "setup", icon: "🧩", title: "준비", placeholder: "준비 과정이 없다면 비워 두세요." },
+  { key: "howToPlay", image: "playImage", tone: "play", icon: "🔄", title: "차례 진행", required: true },
+  { key: "specialRules", tone: "special", icon: "⭐", title: "특수 규칙" },
+  { key: "winCondition", image: "winImage", tone: "win", icon: "🏆", title: "끝 · 승리", required: true },
+  { key: "tips", tone: "tips", icon: "💡", title: "처음 하는 분께" },
+  { key: "examplePlay", tone: "example", icon: "🎬", title: "한 판 예시", plain: true },
+];
+
 export const RuleBook = ({ game, preview = false }) => {
   const theme = categoryTheme(game.category);
+  const visible = SECTIONS.filter((s) => game[s.key] || (s.image && game[s.image]) || s.required || (preview && s.key === "setup"));
+
   return (
     <article className={`rulebook${preview ? " rulebook--preview" : ""}`} style={{ "--cat": theme.color }}>
       {game.coverUrl && (
@@ -33,19 +44,39 @@ export const RuleBook = ({ game, preview = false }) => {
         </div>
       </header>
 
+      {game.goal && (
+        <p className="rulebook__goal">
+          <span aria-hidden="true">🎯</span>
+          <span>
+            <strong>게임 목표</strong> {game.goal}
+          </span>
+        </p>
+      )}
+
+      {!preview && visible.length > 3 && (
+        <nav className="rulebook__toc" aria-label="룰 목차">
+          {visible.map((s) => (
+            <a key={s.key} href={`#rule-${s.key}`}>
+              <span aria-hidden="true">{s.icon}</span> {s.title}
+            </a>
+          ))}
+        </nav>
+      )}
+
       <div className="rulebook__board">
-        {(game.setup || game.setupImage || preview) && (
-          <RuleSteps
-            tone="setup"
-            icon="🧩"
-            title="준비"
-            text={game.setup}
-            image={game.setupImage}
-            placeholder="준비 과정이 없다면 비워 두세요."
-          />
-        )}
-        <RuleSteps tone="play" icon="🎲" title="진행 방법" text={game.howToPlay} image={game.playImage} />
-        <RuleSteps tone="win" icon="🏆" title="승리 조건" text={game.winCondition} image={game.winImage} />
+        {visible.map((s) => (
+          <div key={s.key} id={`rule-${s.key}`} className="rulebook__section">
+            <RuleSteps
+              tone={s.tone}
+              icon={s.icon}
+              title={s.title}
+              text={game[s.key]}
+              image={s.image ? game[s.image] : ""}
+              plain={s.plain}
+              placeholder={s.placeholder}
+            />
+          </div>
+        ))}
       </div>
     </article>
   );

@@ -28,7 +28,9 @@ export const difficultyLabel = (value) =>
 export const LIMITS = {
   title: 40,
   summary: 80,
-  rule: 2000,
+  rule: 3000,
+  goal: 300,
+  tips: 2000,
   players: { min: 1, max: 20 },
   playTime: { min: 1, max: 600 },
 };

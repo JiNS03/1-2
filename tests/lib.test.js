@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { EMPTY_GAME, normalizeGame, validateGame } from "../src/lib/validate.js";
 import { EMPTY_FILTER, filterGames, isFiltered } from "../src/lib/filterGames.js";
 import { checkImage, createMemoryStore, toGame, toRow } from "../src/lib/gamesApi.js";
-import { formatPlayers, formatPlayTime, toSteps } from "../src/lib/format.js";
+import { formatPlayers, formatPlayTime, parseRuleText, toSteps } from "../src/lib/format.js";
 import { SEED_GAMES } from "../src/lib/seedGames.js";
 
 const valid = { ...EMPTY_GAME, title: "오목", summary: "다섯 개 잇기", howToPlay: "번갈아 둔다", winCondition: "5개" };
@@ -93,5 +93,15 @@ describe("format", () => {
     expect(formatPlayTime(90)).toBe("1시간 30분");
     expect(formatPlayTime(120)).toBe("2시간");
     expect(toSteps("a\n\n b \n")).toEqual(["a", "b"]);
+  });
+  test("parseRuleText: # 소제목마다 번호 묶음을 새로", () => {
+    expect(parseRuleText("앞줄\n# 밤\n하나\n둘\n\n## 낮\n셋")).toEqual([
+      { type: "steps", items: ["앞줄"] },
+      { type: "heading", text: "밤" },
+      { type: "steps", items: ["하나", "둘"] },
+      { type: "heading", text: "낮" },
+      { type: "steps", items: ["셋"] },
+    ]);
+    expect(parseRuleText("")).toEqual([]);
   });
 });

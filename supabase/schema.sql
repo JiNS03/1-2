@@ -9,9 +9,9 @@ create table if not exists public.games (
   players_min   int     not null check (players_min between 1 and 20),
   players_max   int     not null check (players_max between 1 and 20),
   play_time     int     not null check (play_time between 1 and 600),
-  setup         text    not null default '' check (char_length(setup) <= 2000),
-  how_to_play   text    not null check (char_length(how_to_play) between 1 and 2000),
-  win_condition text    not null check (char_length(win_condition) between 1 and 2000),
+  setup         text    not null default '' check (char_length(setup) <= 3000),
+  how_to_play   text    not null check (char_length(how_to_play) between 1 and 3000),
+  win_condition text    not null check (char_length(win_condition) between 1 and 3000),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
   check (players_min <= players_max)
@@ -23,6 +23,14 @@ alter table public.games
   add column if not exists setup_image text check (setup_image is null or (char_length(setup_image) <= 500 and (setup_image like '/%' or setup_image like 'https://%'))),
   add column if not exists play_image  text check (play_image  is null or (char_length(play_image)  <= 500 and (play_image  like '/%' or play_image  like 'https://%'))),
   add column if not exists win_image   text check (win_image   is null or (char_length(win_image)   <= 500 and (win_image   like '/%' or win_image   like 'https://%')));
+
+-- 1-1b) 자세한 룰 칸 (게임 목표 · 특수 규칙 · 팁 · 한 판 예시)
+alter table public.games
+  add column if not exists goal          text not null default '' check (char_length(goal) <= 300),
+  add column if not exists special_rules text not null default '' check (char_length(special_rules) <= 3000),
+  add column if not exists tips          text not null default '' check (char_length(tips) <= 2000),
+  add column if not exists example_play  text not null default '' check (char_length(example_play) <= 2000);
+-- (기존 setup · how_to_play · win_condition 길이 제한은 3000자로 늘렸다)
 
 -- 1-2) 사진 저장소: 누구나 보기 · 'uploads/' 폴더에 이미지(2MB 이하)만 올리기, 수정 · 삭제는 막음
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

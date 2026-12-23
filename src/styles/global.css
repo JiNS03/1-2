@@ -1086,9 +1086,6 @@ textarea {
   padding: 1.25rem 0;
 }
 
-.rule-steps + .rule-steps {
-  border-top: 1px solid var(--c-line);
-}
 
 .rule-steps--setup {
   --tone: #6b8fd6;
@@ -1100,6 +1097,118 @@ textarea {
 
 .rule-steps--win {
   --tone: #e0a93a;
+}
+
+.rule-steps--special {
+  --tone: #9b7fd1;
+}
+
+.rule-steps--tips {
+  --tone: #e8735a;
+}
+
+.rule-steps--example {
+  --tone: #6f8f9e;
+}
+
+/* 소제목: 번호를 새로 시작 */
+.rule-steps__sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0.55rem;
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-size: 1.1rem;
+  color: color-mix(in srgb, var(--tone) 75%, #000);
+}
+
+.rule-steps__sub:first-child {
+  margin-top: 0;
+}
+
+.rule-steps__sub::before {
+  content: "";
+  width: 6px;
+  height: 1.1em;
+  background: var(--tone);
+  border-radius: 3px;
+}
+
+.rule-steps__para {
+  margin-bottom: 0.6rem;
+}
+
+.rule-steps--tips .rule-steps__text,
+.rule-steps--example .rule-steps__text {
+  padding: 1rem 1.15rem;
+  background: color-mix(in srgb, var(--tone) 8%, #fff);
+  border-radius: var(--radius-sm);
+}
+
+.rule-steps--tips .rule-steps__list li::before {
+  content: "✓";
+}
+
+/* 게임 목표 · 목차 */
+.rulebook__goal {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 1.25rem 2rem 0;
+  padding: 0.9rem 1.1rem;
+  font-size: 1.05rem;
+  background: #fff7e3;
+  border-radius: var(--radius-sm);
+}
+
+.rulebook__goal strong {
+  margin-right: 0.35rem;
+  font-family: var(--font-round);
+  font-weight: 400;
+  color: #b07a14;
+}
+
+.rulebook__toc {
+  position: sticky;
+  top: 64px;
+  z-index: 2;
+  display: flex;
+  gap: 0.4rem;
+  margin: 1rem 2rem 0;
+  padding: 0.5rem 0;
+  overflow-x: auto;
+  background: var(--c-paper);
+  scrollbar-width: none;
+}
+
+.rulebook__toc a {
+  flex-shrink: 0;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--font-round);
+  font-size: 0.95rem;
+  text-decoration: none;
+  color: var(--c-text);
+  background: var(--c-sand);
+  border-radius: 999px;
+}
+
+.rulebook__toc a:hover {
+  background: var(--c-primary-soft);
+}
+
+.rulebook__section {
+  scroll-margin-top: 120px;
+}
+
+.rulebook__section + .rulebook__section .rule-steps {
+  border-top: 1px solid var(--c-line);
+}
+
+.game-form__help code {
+  padding: 0 0.3rem;
+  background: var(--c-sand);
+  border-radius: 4px;
 }
 
 .rule-steps__title {
@@ -1689,6 +1798,15 @@ textarea.field__control {
 
   .rulebook__board {
     padding: 0.25rem 1.25rem 1.25rem;
+  }
+
+  .rulebook__goal,
+  .rulebook__toc {
+    margin-inline: 1.25rem;
+  }
+
+  .rulebook__toc {
+    top: 56px;
   }
 
   .pick,

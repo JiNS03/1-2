@@ -113,10 +113,58 @@ export const GameForm = ({ initialValues, submitLabel, submitting = false, submi
 
         <fieldset className="game-form__group" disabled={submitting}>
           <legend>룰 설명</legend>
-          <p className="game-form__help">한 줄에 한 단계씩 쓰면 번호 목록으로 보입니다.</p>
-          <Field label="준비" as="textarea" rows={3} maxLength={LIMITS.rule} error={errors.setup} {...bind("setup")} />
-          <Field label="진행 방법" as="textarea" rows={5} required maxLength={LIMITS.rule} error={errors.howToPlay} {...bind("howToPlay")} />
-          <Field label="승리 조건" as="textarea" rows={2} required maxLength={LIMITS.rule} error={errors.winCondition} {...bind("winCondition")} />
+          <p className="game-form__help">
+            한 줄에 한 단계씩 쓰면 번호 목록이 돼요. 줄 맨 앞에 <code># 밤</code>처럼 쓰면 소제목이 되고 번호를 새로 셉니다.
+          </p>
+          <Field
+            label="게임 목표"
+            maxLength={LIMITS.goal}
+            placeholder="예: 내 타일을 가장 먼저 모두 내려놓으면 이겨요"
+            error={errors.goal}
+            hint={count("goal", LIMITS.goal)}
+            {...bind("goal")}
+          />
+          <Field label="준비" as="textarea" rows={4} maxLength={LIMITS.rule} placeholder="무엇을 몇 개씩 나눠 주고 어디에 놓나요?" error={errors.setup} {...bind("setup")} />
+          <Field
+            label="진행 방법 (차례마다 하는 일)"
+            as="textarea"
+            rows={7}
+            required
+            maxLength={LIMITS.rule}
+            placeholder={"누가 먼저 시작하나요? 내 차례에 무엇을 하나요?\n# 내 차례\n카드를 한 장 낸다\n…"}
+            error={errors.howToPlay}
+            hint={count("howToPlay", LIMITS.rule)}
+            {...bind("howToPlay")}
+          />
+          <Field
+            label="특수 규칙"
+            as="textarea"
+            rows={4}
+            maxLength={LIMITS.rule}
+            placeholder="기능 카드, 예외 상황 등"
+            error={errors.specialRules}
+            {...bind("specialRules")}
+          />
+          <Field
+            label="끝 · 승리 (승리 조건)"
+            as="textarea"
+            rows={3}
+            required
+            maxLength={LIMITS.rule}
+            placeholder="언제 끝나고, 누가 이기나요? 점수 계산은?"
+            error={errors.winCondition}
+            {...bind("winCondition")}
+          />
+          <Field label="처음 하는 분께 (팁)" as="textarea" rows={3} maxLength={LIMITS.tips} placeholder="자주 하는 실수, 요령" error={errors.tips} {...bind("tips")} />
+          <Field
+            label="한 판 예시"
+            as="textarea"
+            rows={4}
+            maxLength={LIMITS.tips}
+            placeholder="실제로 몇 차례 진행되는 모습을 이야기처럼"
+            error={errors.examplePlay}
+            {...bind("examplePlay")}
+          />
         </fieldset>
 
         <fieldset className="game-form__group" disabled={submitting}>
@@ -134,8 +182,8 @@ export const GameForm = ({ initialValues, submitLabel, submitting = false, submi
           />
           <div className="game-form__row game-form__row--3">
             <ImageField label="준비 그림" name="setupImage" value={values.setupImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
-            <ImageField label="진행 그림" name="playImage" value={values.playImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
-            <ImageField label="승리 그림" name="winImage" value={values.winImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
+            <ImageField label="차례 진행 그림" name="playImage" value={values.playImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
+            <ImageField label="끝 · 승리 그림" name="winImage" value={values.winImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
           </div>
         </fieldset>
 

@@ -12,6 +12,10 @@ export const EMPTY_GAME = {
   setup: "",
   howToPlay: "",
   winCondition: "",
+  goal: "",
+  specialRules: "",
+  tips: "",
+  examplePlay: "",
   coverUrl: "",
   setupImage: "",
   playImage: "",
@@ -60,8 +64,17 @@ export const validateGame = (values) => {
   if (!values.howToPlay.trim()) errors.howToPlay = "게임 진행 방법을 입력하세요.";
   if (!values.winCondition.trim()) errors.winCondition = "승리 조건을 입력하세요.";
 
-  for (const key of ["setup", "howToPlay", "winCondition"]) {
-    if (values[key].length > LIMITS.rule) errors[key] = `${LIMITS.rule}자 이하로 입력하세요.`;
+  const lengthLimits = {
+    setup: LIMITS.rule,
+    howToPlay: LIMITS.rule,
+    winCondition: LIMITS.rule,
+    specialRules: LIMITS.rule,
+    goal: LIMITS.goal,
+    tips: LIMITS.tips,
+    examplePlay: LIMITS.tips,
+  };
+  for (const [key, max] of Object.entries(lengthLimits)) {
+    if ((values[key] ?? "").length > max) errors[key] = `${max}자 이하로 입력하세요.`;
   }
   for (const key of IMAGE_FIELDS) {
     if (!isImageUrl(values[key] ?? "")) errors[key] = "사진 주소가 올바르지 않습니다.";
@@ -81,6 +94,10 @@ export const normalizeGame = (values) => ({
   setup: values.setup.trim(),
   howToPlay: values.howToPlay.trim(),
   winCondition: values.winCondition.trim(),
+  goal: (values.goal ?? "").trim(),
+  specialRules: (values.specialRules ?? "").trim(),
+  tips: (values.tips ?? "").trim(),
+  examplePlay: (values.examplePlay ?? "").trim(),
   coverUrl: values.coverUrl ?? "",
   setupImage: values.setupImage ?? "",
   playImage: values.playImage ?? "",
