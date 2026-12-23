@@ -53,3 +53,22 @@ create policy "games_select" on public.games for select using (true);
 create policy "games_insert" on public.games for insert with check (true);
 create policy "games_update" on public.games for update using (true) with check (true);
 create policy "games_delete" on public.games for delete using (true);
+
+-- ---------- 점수 기록 ----------
+create table if not exists public.score_records (
+  id bigint generated always as identity primary key,
+  game_id bigint not null references public.games(id) on delete cascade,
+  game_title text not null check (char_length(game_title) between 1 and 60),
+  mode text not null check (mode in ('winnerTakes','sheet','rounds','tally')),
+  players jsonb not null check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) between 1 and 12),
+  winner text not null default '' check (char_length(winner) <= 60),
+  memo text not null default '' check (char_length(memo) <= 200),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists score_records_game_idx on public.score_records (game_id, created_at desc);
+alter table public.score_records enable row level security;
+create policy "records read" on public.score_records for select to anon, authenticated using (true);
+create policy "records insert" on public.score_records for insert to anon, authenticated with check (true);
+create policy "records update" on public.score_records for update to anon, authenticated using (true) with check (true);
+create policy "records delete" on public.score_records for delete to anon, authenticated using (true);
