@@ -7,6 +7,7 @@ import { SEED_GAMES } from "./seedGames.js";
  * DB 컬럼은 snake_case, 앱 안에서는 camelCase를 쓴다.
  */
 const TABLE = "games";
+const BUCKET = "game-images";
 
 export const toGame = (row) => ({
   id: row.id,
@@ -20,6 +21,10 @@ export const toGame = (row) => ({
   setup: row.setup ?? "",
   howToPlay: row.how_to_play,
   winCondition: row.win_condition,
+  coverUrl: row.cover_url ?? "",
+  setupImage: row.setup_image ?? "",
+  playImage: row.play_image ?? "",
+  winImage: row.win_image ?? "",
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -35,7 +40,44 @@ export const toRow = (game) => ({
   setup: game.setup,
   how_to_play: game.howToPlay,
   win_condition: game.winCondition,
+  cover_url: game.coverUrl || null,
+  setup_image: game.setupImage || null,
+  play_image: game.playImage || null,
+  win_image: game.winImage || null,
 });
+
+/* ---------- 이미지 업로드 ---------- */
+export const IMAGE_RULES = {
+  maxBytes: 2 * 1024 * 1024,
+  types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+};
+
+/** 파일 검사: 통과하면 null, 아니면 사용자에게 보여 줄 메시지 */
+export const checkImage = (file) => {
+  if (!IMAGE_RULES.types.includes(file.type)) return "JPG · PNG · WEBP · GIF 사진만 올릴 수 있어요.";
+  if (file.size > IMAGE_RULES.maxBytes) return "사진은 2MB 이하로 올려 주세요.";
+  return null;
+};
+
+const extOf = (file) => ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file.type];
+
+/** Supabase Storage에 올리고 공개 주소를 돌려준다 */
+const uploadRemote = async (file) => {
+  const problem = checkImage(file);
+  if (problem) throw new Error(problem);
+  const path = `uploads/${crypto.randomUUID()}.${extOf(file)}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+  if (error) fail(error);
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+};
+
+/** 임시 저장소: 브라우저 안에서만 보이는 주소 */
+const uploadMemory = async (file) => {
+  const problem = checkImage(file);
+  if (problem) throw new Error(problem);
+  await wait(300);
+  return URL.createObjectURL(file);
+};
 
 /** Supabase 에러 → 사용자에게 보여 줄 메시지 */
 const fail = (error) => {
@@ -118,3 +160,4 @@ export const createMemoryStore = (seed = SEED_GAMES, delay = 300) => {
 };
 
 export const gamesApi = supabase ? remote : createMemoryStore();
+export const uploadImage = supabase ? uploadRemote : uploadMemory;

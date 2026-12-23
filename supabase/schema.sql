@@ -17,6 +17,22 @@ create table if not exists public.games (
   check (players_min <= players_max)
 );
 
+-- 1-1) 그림 주소 (앱 안 그림 '/illustrations/..' 또는 업로드한 https 주소)
+alter table public.games
+  add column if not exists cover_url   text check (cover_url   is null or (char_length(cover_url)   <= 500 and (cover_url   like '/%' or cover_url   like 'https://%'))),
+  add column if not exists setup_image text check (setup_image is null or (char_length(setup_image) <= 500 and (setup_image like '/%' or setup_image like 'https://%'))),
+  add column if not exists play_image  text check (play_image  is null or (char_length(play_image)  <= 500 and (play_image  like '/%' or play_image  like 'https://%'))),
+  add column if not exists win_image   text check (win_image   is null or (char_length(win_image)   <= 500 and (win_image   like '/%' or win_image   like 'https://%')));
+
+-- 1-2) 사진 저장소: 누구나 보기 · 'uploads/' 폴더에 이미지(2MB 이하)만 올리기, 수정 · 삭제는 막음
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('game-images', 'game-images', true, 2097152, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists "game_images_read" on storage.objects;
+drop policy if exists "game_images_upload" on storage.objects;
+create policy "game_images_read" on storage.objects for select using (bucket_id = 'game-images');
+create policy "game_images_upload" on storage.objects for insert with check (bucket_id = 'game-images' and (storage.foldername(name))[1] = 'uploads');
+
 -- 2) 권한: 로그인 없이 누구나 읽기 · 쓰기 (과제 범위. 실제 서비스라면 Auth + 작성자 기준 정책 필요)
 alter table public.games enable row level security;
 

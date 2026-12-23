@@ -12,7 +12,16 @@ export const EMPTY_GAME = {
   setup: "",
   howToPlay: "",
   winCondition: "",
+  coverUrl: "",
+  setupImage: "",
+  playImage: "",
+  winImage: "",
 };
+
+export const IMAGE_FIELDS = ["coverUrl", "setupImage", "playImage", "winImage"];
+
+/** 그림 주소: 비어 있거나, 앱 안 그림(/...) · https · 방금 고른 사진(blob:)만 허용 */
+const isImageUrl = (v) => !v || (v.length <= 500 && /^(\/(?!\/)|https:\/\/|blob:)/.test(v));
 
 const isInt = (v) => Number.isInteger(Number(v)) && String(v).trim() !== "";
 
@@ -54,6 +63,9 @@ export const validateGame = (values) => {
   for (const key of ["setup", "howToPlay", "winCondition"]) {
     if (values[key].length > LIMITS.rule) errors[key] = `${LIMITS.rule}자 이하로 입력하세요.`;
   }
+  for (const key of IMAGE_FIELDS) {
+    if (!isImageUrl(values[key] ?? "")) errors[key] = "사진 주소가 올바르지 않습니다.";
+  }
   return errors;
 };
 
@@ -69,4 +81,8 @@ export const normalizeGame = (values) => ({
   setup: values.setup.trim(),
   howToPlay: values.howToPlay.trim(),
   winCondition: values.winCondition.trim(),
+  coverUrl: values.coverUrl ?? "",
+  setupImage: values.setupImage ?? "",
+  playImage: values.playImage ?? "",
+  winImage: values.winImage ?? "",
 });

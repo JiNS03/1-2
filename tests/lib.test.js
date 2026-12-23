@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { EMPTY_GAME, normalizeGame, validateGame } from "../src/lib/validate.js";
 import { EMPTY_FILTER, filterGames, isFiltered } from "../src/lib/filterGames.js";
-import { createMemoryStore, toGame, toRow } from "../src/lib/gamesApi.js";
+import { checkImage, createMemoryStore, toGame, toRow } from "../src/lib/gamesApi.js";
 import { formatPlayers, formatPlayTime, toSteps } from "../src/lib/format.js";
 import { SEED_GAMES } from "../src/lib/seedGames.js";
 
@@ -66,6 +66,23 @@ describe("gamesApi 매핑 · 임시 저장소", () => {
     await store.remove(created.id);
     expect(await store.get(created.id)).toBeNull();
     await expect(store.update("999", {})).rejects.toThrow();
+  });
+});
+
+describe("이미지", () => {
+  test("checkImage: 형식 · 크기 검사", () => {
+    expect(checkImage({ type: "image/png", size: 1000 })).toBeNull();
+    expect(checkImage({ type: "application/pdf", size: 1000 })).toMatch(/사진만/);
+    expect(checkImage({ type: "image/jpeg", size: 3 * 1024 * 1024 })).toMatch(/2MB/);
+  });
+  test("그림 주소 검증: 앱 안 그림 · https만", () => {
+    expect(validateGame({ ...valid, coverUrl: "/illustrations/a.svg" }).coverUrl).toBeUndefined();
+    expect(validateGame({ ...valid, coverUrl: "https://x.supabase.co/a.png" }).coverUrl).toBeUndefined();
+    expect(validateGame({ ...valid, coverUrl: "javascript:alert(1)" }).coverUrl).toBeDefined();
+    expect(validateGame({ ...valid, playImage: "//evil.com/a.png" }).playImage).toBeDefined();
+  });
+  test("toRow: 빈 그림은 null로", () => {
+    expect(toRow(normalizeGame(valid)).cover_url).toBeNull();
   });
 });
 

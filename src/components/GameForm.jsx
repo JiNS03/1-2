@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ImageField } from "./ImageField.jsx";
 import { useGameForm } from "../hooks/useGameForm.js";
 import { EMPTY_GAME, normalizeGame } from "../lib/validate.js";
 import { CATEGORIES, DIFFICULTIES, LIMITS } from "../lib/constants.js";
@@ -17,6 +18,13 @@ const CATEGORY_OPTIONS = CATEGORIES.map((c) => ({ value: c, label: c }));
 export const GameForm = ({ initialValues, submitLabel, submitting = false, submitError, onSubmit, onCancel }) => {
   const { values, errors, isValid, handleChange, handleBlur, markSubmitted } = useGameForm(initialValues);
   const formRef = useRef(null);
+
+  // 사진 칸 → 폼 값 (handleChange와 같은 모양으로 넘긴다)
+  const setImage = useCallback((name, value) => handleChange({ target: { name, value } }), [handleChange]);
+  // 사진을 올리는 중인 칸 목록: 하나라도 있으면 제출 버튼을 막는다
+  const [uploading, setUploading] = useState({});
+  const onBusy = useCallback((name, busy) => setUploading((prev) => (prev[name] === busy ? prev : { ...prev, [name]: busy })), []);
+  const anyUploading = Object.values(uploading).some(Boolean);
 
   // 입력한 게 있는지 (처음 값과 다르면 true)
   const dirty = useMemo(
@@ -111,12 +119,32 @@ export const GameForm = ({ initialValues, submitLabel, submitting = false, submi
           <Field label="승리 조건" as="textarea" rows={2} required maxLength={LIMITS.rule} error={errors.winCondition} {...bind("winCondition")} />
         </fieldset>
 
+        <fieldset className="game-form__group" disabled={submitting}>
+          <legend>사진 · 그림 (선택)</legend>
+          <p className="game-form__help">직접 찍은 게임 사진이나 설명 그림을 올리면 훨씬 알아보기 쉬워요. 2MB 이하 JPG · PNG · WEBP</p>
+          <ImageField
+            wide
+            label="표지 사진"
+            name="coverUrl"
+            value={values.coverUrl}
+            onChange={setImage}
+            onBusy={onBusy}
+            disabled={submitting}
+            hint="게임 상자나 테이블에 펼친 모습이 좋아요"
+          />
+          <div className="game-form__row game-form__row--3">
+            <ImageField label="준비 그림" name="setupImage" value={values.setupImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
+            <ImageField label="진행 그림" name="playImage" value={values.playImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
+            <ImageField label="승리 그림" name="winImage" value={values.winImage} onChange={setImage} onBusy={onBusy} disabled={submitting} />
+          </div>
+        </fieldset>
+
         <div className="game-form__actions">
           <Button variant="ghost" onClick={handleCancel} disabled={submitting}>
             취소
           </Button>
-          <Button type="submit" loading={submitting}>
-            {submitting ? "저장 중…" : submitLabel}
+          <Button type="submit" loading={submitting} disabled={anyUploading}>
+            {submitting ? "저장 중…" : anyUploading ? "사진 올리는 중…" : submitLabel}
           </Button>
         </div>
       </form>

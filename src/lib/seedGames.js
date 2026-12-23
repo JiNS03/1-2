@@ -2,7 +2,16 @@
  * 임시 저장소용 예시 데이터 (Supabase 연결 전 개발용)
  * 룰 설명은 전통 게임을 직접 요약한 글이다.
  */
-export const SEED_GAMES = [
+const SLUG = { 윷놀이: "yut", 오목: "omok", 체스: "chess", 마피아: "mafia", 도미노: "domino", 원카드: "onecard" };
+const withImages = (game) => ({
+  ...game,
+  coverUrl: `/illustrations/${SLUG[game.title]}-cover.svg`,
+  playImage: `/illustrations/${SLUG[game.title]}-play.svg`,
+  setupImage: "",
+  winImage: "",
+});
+
+const RAW = [
   {
     title: "윷놀이",
     summary: "윷 네 개를 던져 말 네 개를 먼저 내보내는 우리 전통 놀이",
@@ -81,3 +90,5 @@ export const SEED_GAMES = [
     winCondition: "손에 든 카드를 먼저 모두 내는 사람이 이깁니다.",
   },
 ];
+
+export const SEED_GAMES = RAW.map(withImages);
