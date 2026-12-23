@@ -1253,3 +1253,7 @@ a.record__game:hover {
     clip: rect(0 0 0 0);
   }
 }
+
+.dice-popup .roller__label {
+  color: var(--red-deep);
+}
