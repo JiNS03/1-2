@@ -1195,3 +1195,8 @@ a.record__game:hover {
   border-bottom: 0;
   padding-bottom: 0;
 }
+
+/* 홈 검색창 가운데 정렬 */
+.hero .search-box {
+  margin-inline: auto;
+}
