@@ -47,6 +47,40 @@ describe("앱 흐름 (라우팅 → 상태 → 렌더링)", () => {
     expect(screen.queryByText("체스")).not.toBeInTheDocument();
   });
 
+  test("홈 검색 → 검색 결과 목록, 상세 갔다가 '← 목록'으로 돌아와도 검색어 유지", async () => {
+    const user = userEvent.setup();
+    renderApp("/");
+    await user.type(await screen.findByRole("searchbox", { name: "게임 검색" }), "윷{enter}");
+    expect(await screen.findByText("룰 목록", { selector: "h1" })).toBeInTheDocument();
+    await screen.findByText("윷놀이");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+
+    await user.click(screen.getByRole("link", { name: /윷놀이/ }));
+    await screen.findByRole("heading", { level: 2, name: "윷놀이" });
+    await user.click(screen.getByRole("button", { name: "← 목록" }));
+    await screen.findByText("룰 목록", { selector: "h1" });
+    expect(await screen.findByDisplayValue("윷")).toBeInTheDocument();
+    await screen.findByText("윷놀이");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+  });
+
+  test("홈 카테고리 카드 → 그 카테고리로 걸러진 목록", async () => {
+    const user = userEvent.setup();
+    renderApp("/");
+    await user.click(await screen.findByRole("link", { name: /^추리/ }));
+    await screen.findByText("마피아");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByLabelText("카테고리")).toHaveValue("추리");
+  });
+
+  test("폼 제출 시 비어 있는 첫 칸으로 포커스 이동", async () => {
+    const user = userEvent.setup();
+    renderApp("/games/new");
+    await user.click(screen.getByRole("button", { name: "등록하기" }));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(screen.getByLabelText(/게임 이름/)).toHaveFocus();
+  });
+
   test("없는 주소 → 404, 없는 id → 찾을 수 없음", async () => {
     renderApp("/nope");
     expect(screen.getByText("404")).toBeInTheDocument();

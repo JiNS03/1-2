@@ -9,9 +9,10 @@ import { Dice } from "../components/Dice.jsx";
 import { DiceRoller } from "../components/DiceRoller.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { GameList } from "../components/GameList.jsx";
+import { SearchBox } from "../components/SearchBox.jsx";
 
 const HOW_TO = [
-  { title: "고르기", desc: "카테고리 · 인원으로 찾기", to: "/games", color: "#2b59c3" },
+  { title: "고르기", desc: "검색 · 카테고리 · 인원", to: "/games", color: "#2b59c3" },
   { title: "읽기", desc: "준비 → 진행 → 승리", to: "/games", color: "#1f9e6e" },
   { title: "플레이", desc: "친구들과 바로 시작", color: "#f2b632" },
   { title: "등록", desc: "아는 룰 공유하기", to: "/games/new", color: "#d9423a" },
@@ -26,40 +27,39 @@ const SectionTitle = ({ id, kicker, children }) => (
 );
 
 /**
- * 홈 = 게임 박스를 열면 나오는 구성
- * 박스 표지(히어로) → 오늘의 게임 주사위 → 플레이 방법 보드판 → 카테고리 카드 패 → 최근 룰
+ * 홈 — "룰을 빨리 찾는 것"이 가장 앞에 오도록 배치
+ * 1) 표지 + 검색창(첫 화면에서 바로 찾기)  2) 카테고리 바로가기  3) 최근 룰
+ * 4) 주사위 추천(고민될 때)  5) 사용법(처음 온 사람용)
  */
 export const HomePage = () => {
   const { games, status, error, reload } = useGames();
   const recent = useMemo(() => games.slice(0, 3), [games]);
+  // 카테고리별 개수: 비어 있는 카테고리는 눌러도 허탕이므로 개수를 같이 보여 준다
+  const counts = useMemo(
+    () => Object.fromEntries(CATEGORIES.map((c) => [c, games.filter((g) => g.category === c).length])),
+    [games],
+  );
+  const suggestions = useMemo(() => games.slice(0, 3).map((g) => g.title), [games]);
 
   return (
     <>
-      {/* ---------- 게임 박스 표지 ---------- */}
+      {/* ---------- 1. 표지 + 검색 ---------- */}
       <section className="box-cover">
         <div className="box-cover__text">
-          <p className="box-cover__edition">보드게임 룰 가이드 · 기본판</p>
+          <p className="box-cover__edition">보드게임 룰 가이드</p>
           <h1 className="box-cover__title">
             룰북 없이도
             <br />
             <strong>3분이면 시작!</strong>
           </h1>
-          <p className="box-cover__desc">복잡한 설명서 대신, 준비 · 진행 · 승리 조건 세 단계로 정리한 보드게임 룰을 만나 보세요.</p>
-          <ul className="box-cover__specs" aria-label="게임 정보">
-            <li>
-              <span aria-hidden="true">👥</span> 1명~
-            </li>
-            <li>
-              <span aria-hidden="true">⏳</span> 3분
-            </li>
-            <li>
-              <span aria-hidden="true">🎂</span> 누구나
-            </li>
-          </ul>
+          <p className="box-cover__desc">준비 · 진행 · 승리 조건 세 단계로 정리한 보드게임 룰을 찾아보세요.</p>
+          <SearchBox suggestions={suggestions} />
           <div className="box-cover__actions">
-            <Button to="/games">룰 둘러보기</Button>
-            <Button to="/games/new" variant="secondary">
-              룰 등록하기
+            <Button to="/games" variant="secondary">
+              전체 룰 보기{status === "success" && ` (${games.length})`}
+            </Button>
+            <Button to="/games/new" variant="ghost">
+              + 룰 등록하기
             </Button>
           </div>
         </div>
@@ -81,41 +81,22 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* ---------- 오늘의 게임 ---------- */}
-      <section className="home-section" aria-labelledby="roll-title">
-        <SectionTitle id="roll-title" kicker="ROLL THE DICE">
-          오늘 뭐 하지?
-        </SectionTitle>
-        <AsyncView status={status} error={error} onRetry={reload} isEmpty={games.length === 0} empty={<EmptyState message="아직 등록된 룰이 없습니다." />}>
-          {() => <DiceRoller games={games} />}
-        </AsyncView>
-      </section>
-
-      {/* ---------- 플레이 방법 보드판 ---------- */}
-      <section className="home-section" aria-labelledby="how-title">
-        <SectionTitle id="how-title" kicker="HOW TO PLAY">
-          이렇게 즐겨요
-        </SectionTitle>
-        <BoardPath steps={HOW_TO} />
-      </section>
-
-      {/* ---------- 카테고리 카드 패 ---------- */}
+      {/* ---------- 2. 카테고리 ---------- */}
       <section className="home-section" aria-labelledby="cat-title">
         <SectionTitle id="cat-title" kicker="PICK A CARD">
-          카테고리 카드를 뽑아요
+          카테고리로 찾기
         </SectionTitle>
-        <ul className="card-hand">
-          {CATEGORIES.map((c, i) => {
+        <ul className="card-row">
+          {CATEGORIES.map((c) => {
             const theme = categoryTheme(c);
             return (
-              <li key={c} style={{ "--i": i - (CATEGORIES.length - 1) / 2, "--cat": theme.color }}>
+              <li key={c} style={{ "--cat": theme.color }}>
                 <Link to={`/games?category=${encodeURIComponent(c)}`} className="play-card">
-                  <span className="play-card__corner">{c[0]}</span>
                   <span className="play-card__icon" aria-hidden="true">
                     {theme.icon}
                   </span>
                   <span className="play-card__name">{c}</span>
-                  <span className="play-card__corner play-card__corner--bottom">{c[0]}</span>
+                  {status === "success" && <span className="play-card__count">{counts[c]}개</span>}
                 </Link>
               </li>
             );
@@ -123,7 +104,7 @@ export const HomePage = () => {
         </ul>
       </section>
 
-      {/* ---------- 최근 룰 ---------- */}
+      {/* ---------- 3. 최근 룰 ---------- */}
       <section className="home-section" aria-labelledby="recent-title">
         <div className="home-section__head">
           <SectionTitle id="recent-title" kicker="NEW ARRIVALS">
@@ -142,6 +123,24 @@ export const HomePage = () => {
         >
           {() => <GameList games={recent} />}
         </AsyncView>
+      </section>
+
+      {/* ---------- 4. 주사위 추천 ---------- */}
+      {status === "success" && games.length > 0 && (
+        <section className="home-section" aria-labelledby="roll-title">
+          <SectionTitle id="roll-title" kicker="ROLL THE DICE">
+            뭘 할지 고민된다면?
+          </SectionTitle>
+          <DiceRoller games={games} />
+        </section>
+      )}
+
+      {/* ---------- 5. 사용법 ---------- */}
+      <section className="home-section" aria-labelledby="how-title">
+        <SectionTitle id="how-title" kicker="HOW TO PLAY">
+          이렇게 즐겨요
+        </SectionTitle>
+        <BoardPath steps={HOW_TO} />
       </section>
     </>
   );

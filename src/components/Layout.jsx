@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { isRemote } from "../lib/supabase.js";
 import { Dice } from "./Dice.jsx";
 
@@ -9,8 +10,22 @@ const NAV = [
   { to: "/about", label: "소개" },
 ];
 
+/** 새 페이지로 가면 맨 위로. 뒤로 가기(POP)는 브라우저가 보던 위치를 되살리게 둔다 */
+const useScrollTopOnNavigate = () => {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useEffect(() => {
+    if (type !== "POP") window.scrollTo(0, 0);
+  }, [pathname, type]);
+};
+
 /** 공통 레이아웃: 헤더(네비게이션) + 본문(Outlet) + 푸터 */
-export const Layout = () => (
+export const Layout = () => {
+  useScrollTopOnNavigate();
+  return <LayoutView />;
+};
+
+const LayoutView = () => (
   <div className="app">
     <a href="#main" className="skip-link">
       본문 바로가기

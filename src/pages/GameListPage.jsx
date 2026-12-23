@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useGames } from "../hooks/useGames.js";
-import { CATEGORIES } from "../lib/constants.js";
+import { CATEGORIES, DIFFICULTIES } from "../lib/constants.js";
 import { EMPTY_FILTER, filterGames, isFiltered } from "../lib/filterGames.js";
 import { AsyncView } from "../components/AsyncView.jsx";
 import { Button } from "../components/Button.jsx";
@@ -10,29 +10,46 @@ import { FilterBar } from "../components/FilterBar.jsx";
 import { GameList } from "../components/GameList.jsx";
 import { PageHeader } from "../components/PageHeader.jsx";
 
+/** URL 쿼리(?query=&category=&difficulty=&players=) → 필터 (잘못된 값은 기본값으로) */
+const readFilter = (params) => {
+  const category = params.get("category");
+  const difficulty = params.get("difficulty");
+  const players = params.get("players");
+  return {
+    query: params.get("query") ?? "",
+    category: CATEGORIES.includes(category) ? category : "all",
+    difficulty: DIFFICULTIES.some((d) => d.value === difficulty) ? difficulty : "all",
+    players: /^\d+$/.test(players ?? "") ? players : "all",
+  };
+};
+
+/** 필터 → URL 쿼리 (기본값은 빼서 주소를 짧게) */
+const toParams = (filter) =>
+  Object.fromEntries(Object.entries(filter).filter(([key, value]) => value !== EMPTY_FILTER[key]));
+
 /**
  * /games — 룰 목록
- * 서버 데이터(games)는 훅이, 필터 상태(filter)는 이 페이지가 갖는다.
- * 필터가 바뀌면 → filter state 변경 → useMemo로 걸러진 목록이 다시 계산 → 카드 목록이 바뀐다.
+ * 서버 데이터(games)는 훅이, 필터는 URL 쿼리가 갖는다.
+ *  - 상세를 봤다가 뒤로 가도 필터가 그대로 남고, 필터 걸린 주소를 그대로 공유할 수 있다.
+ * 필터 변경 → URL 변경 → filter 다시 계산 → useMemo로 걸러진 목록 → 카드 목록이 바뀐다.
  */
 export const GameListPage = () => {
   const { games, status, error, reload } = useGames();
-  // 홈의 카테고리 바로가기(/games?category=전략)로 들어오면 그 카테고리로 시작
-  const [searchParams] = useSearchParams();
-  const [filter, setFilter] = useState(() => {
-    const category = searchParams.get("category");
-    return CATEGORIES.includes(category) ? { ...EMPTY_FILTER, category } : EMPTY_FILTER;
-  });
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const filter = useMemo(() => readFilter(searchParams), [searchParams]);
+  // replace: 글자 하나 칠 때마다 방문 기록이 쌓이지 않게
+  const setFilter = useCallback((next) => setSearchParams(toParams(next), { replace: true }), [setSearchParams]);
+  const resetFilter = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
 
   const visible = useMemo(() => filterGames(games, filter), [games, filter]);
-  const resetFilter = useCallback(() => setFilter(EMPTY_FILTER), []);
   const filtered = isFiltered(filter);
 
   return (
     <>
       <PageHeader
         title="룰 목록"
-        description="카테고리 · 난이도 · 인원으로 오늘 할 게임을 찾아보세요."
+        description="검색 · 카테고리 · 난이도 · 인원으로 오늘 할 게임을 찾아보세요."
         actions={<Button to="/games/new">+ 룰 등록</Button>}
       />
 
@@ -60,9 +77,12 @@ export const GameListPage = () => {
                 icon="🔍"
                 message="조건에 맞는 게임이 없습니다."
                 action={
-                  <Button variant="secondary" onClick={resetFilter}>
-                    필터 초기화
-                  </Button>
+                  <div className="state__actions">
+                    <Button variant="secondary" onClick={resetFilter}>
+                      필터 초기화
+                    </Button>
+                    <Button to="/games/new">이 게임 룰 등록하기</Button>
+                  </div>
                 }
               />
             )}

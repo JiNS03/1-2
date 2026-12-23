@@ -1,5 +1,6 @@
+import { useEffect, useMemo, useRef } from "react";
 import { useGameForm } from "../hooks/useGameForm.js";
-import { normalizeGame } from "../lib/validate.js";
+import { EMPTY_GAME, normalizeGame } from "../lib/validate.js";
 import { CATEGORIES, DIFFICULTIES, LIMITS } from "../lib/constants.js";
 import { Button } from "./Button.jsx";
 import { Field } from "./Field.jsx";
@@ -15,12 +16,44 @@ const CATEGORY_OPTIONS = CATEGORIES.map((c) => ({ value: c, label: c }));
  */
 export const GameForm = ({ initialValues, submitLabel, submitting = false, submitError, onSubmit, onCancel }) => {
   const { values, errors, isValid, handleChange, handleBlur, markSubmitted } = useGameForm(initialValues);
+  const formRef = useRef(null);
+
+  // 입력한 게 있는지 (처음 값과 다르면 true)
+  const dirty = useMemo(
+    () => Object.keys(EMPTY_GAME).some((key) => String(values[key]) !== String(initialValues[key] ?? "")),
+    [values, initialValues],
+  );
+
+  // 작성 중에 탭을 닫거나 새로고침하면 브라우저가 한 번 물어본다
+  useEffect(() => {
+    if (!dirty || submitting) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, submitting]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
     markSubmitted();
-    if (!isValid || submitting) return;
+    if (!isValid) {
+      // 에러가 그려진 다음, 첫 번째 잘못된 칸으로 이동
+      setTimeout(() => {
+        const first = formRef.current?.querySelector('[aria-invalid="true"]');
+        first?.focus();
+        first?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      }, 0);
+      return;
+    }
+    if (submitting) return;
     onSubmit(normalizeGame(values));
+  };
+
+  const handleCancel = () => {
+    if (dirty && !window.confirm("작성 중인 내용이 사라집니다. 나갈까요?")) return;
+    onCancel();
   };
 
   const bind = (name) => ({ name, value: values[name], onChange: handleChange, onBlur: handleBlur, disabled: submitting });
@@ -36,7 +69,7 @@ export const GameForm = ({ initialValues, submitLabel, submitting = false, submi
 
   return (
     <div className="form-layout">
-      <form className="game-form card" onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} className="game-form card" onSubmit={handleSubmit} noValidate>
         {submitError && (
           <div className="form-alert" role="alert">
             <strong>저장에 실패했습니다.</strong> {submitError.message}
@@ -79,7 +112,7 @@ export const GameForm = ({ initialValues, submitLabel, submitting = false, submi
         </fieldset>
 
         <div className="game-form__actions">
-          <Button variant="ghost" onClick={onCancel} disabled={submitting}>
+          <Button variant="ghost" onClick={handleCancel} disabled={submitting}>
             취소
           </Button>
           <Button type="submit" loading={submitting}>

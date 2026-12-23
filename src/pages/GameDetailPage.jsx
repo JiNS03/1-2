@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useGame } from "../hooks/useGame.js";
 import { useMutation } from "../hooks/useMutation.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -15,6 +15,7 @@ import { RuleBook } from "../components/RuleBook.jsx";
 export const GameDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { show } = useToast();
   const { game, status, error, reload } = useGame(id);
 
@@ -25,6 +26,9 @@ export const GameDetailPage = () => {
     setConfirmOpen(false);
     remove.reset();
   }, [remove.reset]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 사이트 안에서 들어왔으면 뒤로(필터 · 스크롤 유지), 주소로 바로 들어왔으면 목록으로
+  const goBack = () => (location.key !== "default" ? navigate(-1) : navigate("/games"));
 
   const handleDelete = async () => {
     const ok = await remove.run(id);
@@ -47,7 +51,7 @@ export const GameDetailPage = () => {
       {() => (
         <>
           <div className="detail-toolbar">
-            <Button to="/games" variant="ghost">
+            <Button variant="ghost" onClick={goBack}>
               ← 목록
             </Button>
             <div className="detail-toolbar__actions">
