@@ -1,0 +1,1137 @@
+/* =========================================================
+   룰북 — 보드게임 카페 칠판 테마
+   global.css(구조) 위에 덮어쓰는 색 · 글꼴 · 표면
+   칠판(배경) 위의 글씨 = 분필, 내용 상자 = 칠판에 붙인 메모지
+   ========================================================= */
+:root {
+  --board: #2d3a33;
+  --board-deep: #222c27;
+  --wood: #7a5232;
+  --wood-deep: #5b3c23;
+  --chalk: #f2efe4;
+  --chalk-dim: rgb(242 239 228 / 72%);
+  --chalk-line: rgb(242 239 228 / 35%);
+  --chalk-yellow: #ffd75e;
+  --chalk-pink: #ffb4a2;
+  --chalk-blue: #a9d6f5;
+
+  /* 메모지(내용 상자) 위에서 쓰는 색 */
+  --paper: #f6efdc;
+  --paper-deep: #ebe1c6;
+  --card: #fffaea;
+  --ink: #2f3b35;
+  --ink-deep: #1f2823;
+  --red: #c4553f;
+  --red-deep: #a8432f;
+  --mustard: #e3b043;
+  --teal: #3f7f6f;
+  --text: #2c2a24;
+  --muted: #6d6656;
+  --line: rgb(47 59 53 / 22%);
+
+  --font-display: "Nanum Pen Script", "Gaegu", cursive;
+  --font-label: "Gowun Dodum", "Noto Sans KR", sans-serif;
+  --font-body: "Gowun Dodum", "Noto Sans KR", sans-serif;
+  --font-ui: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+  --radius: 4px;
+  --note-shadow: 0 10px 18px rgb(0 0 0 / 32%), 0 2px 3px rgb(0 0 0 / 25%);
+}
+
+body {
+  color: var(--text);
+  background-color: var(--board);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgb(255 255 255 / 6%), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 60%, rgb(255 255 255 / 4%), transparent 70%),
+    var(--grain);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline-color: var(--chalk-yellow);
+}
+
+/* ---------- 헤더 · 푸터: 칠판 나무 틀 ---------- */
+.site-header,
+.site-footer {
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0%) 0 38px, rgb(0 0 0 / 7%) 38px 40px),
+    linear-gradient(var(--wood), var(--wood-deep));
+  box-shadow: 0 4px 0 #4a3019, 0 8px 18px rgb(0 0 0 / 35%);
+}
+
+.site-footer {
+  box-shadow: 0 -4px 0 #4a3019;
+  color: var(--chalk-dim);
+}
+
+.logo__text {
+  font-size: 2.1rem;
+  color: var(--chalk);
+  text-shadow: none;
+}
+
+.logo__text small {
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--chalk-yellow);
+}
+
+.nav__link {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--chalk-dim);
+}
+
+.nav__link:hover {
+  color: var(--chalk);
+  background: rgb(0 0 0 / 15%);
+}
+
+.nav__link.is-active {
+  color: var(--chalk-yellow);
+  background: transparent;
+  text-decoration: underline wavy 1.5px;
+  text-underline-offset: 6px;
+}
+
+.dev-banner {
+  color: var(--ink);
+  background: var(--chalk-yellow);
+}
+
+/* ---------- 칠판 위에 바로 쓰는 글씨 (분필) ---------- */
+.main > .page-header,
+.main .section-head,
+.score-heading {
+  color: var(--chalk);
+  border-bottom: 2px dashed var(--chalk-line);
+}
+
+.main > .page-header .page-header__title,
+.main .section-head,
+.score-heading {
+  font-family: var(--font-display);
+  color: var(--chalk);
+}
+
+.page-header__title,
+.score-heading {
+  font-size: clamp(2.6rem, 6vw, 3.4rem);
+}
+
+.score-heading {
+  margin: 0.25rem 0 1rem;
+  padding-bottom: 0.4rem;
+}
+
+.main .section-head {
+  font-size: clamp(2.1rem, 4.5vw, 2.6rem);
+}
+
+.main > .page-header .page-header__desc,
+.detail-date,
+.score-pick__more {
+  color: var(--chalk-dim);
+}
+
+.more-link,
+.score-pick__more a {
+  color: var(--chalk-yellow);
+  font-family: var(--font-label);
+}
+
+.section-head__num {
+  display: none;
+}
+
+/* 칠판 위 버튼 */
+.main > .page-header .btn--ghost,
+.detail-toolbar .btn--ghost,
+.score-tab .score__reset .btn--ghost {
+  color: var(--chalk);
+}
+
+.detail-toolbar .btn--ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+}
+
+.btn {
+  font-family: var(--font-label);
+  font-weight: 700;
+  border-radius: 10px 12px 9px 13px;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 30%);
+}
+
+.btn--secondary {
+  color: var(--ink);
+  background: var(--card);
+}
+
+/* ---------- 메모지 표면 ---------- */
+.card,
+.rulebook,
+.filter-bar,
+.contribute,
+.state,
+.score__panel,
+.record,
+.dialog {
+  border: 0;
+  box-shadow: var(--note-shadow);
+}
+
+.card,
+.rulebook,
+.filter-bar,
+.state,
+.score__panel,
+.record {
+  background: var(--card);
+}
+
+.state {
+  color: var(--muted);
+}
+
+/* 메모지 위 압정 */
+.score__panel,
+.record,
+.contribute {
+  position: relative;
+}
+
+.score__panel::before,
+.record::before,
+.contribute::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9b85, var(--red) 60%, #7d2e20);
+  box-shadow: 0 2px 2px rgb(0 0 0 / 40%);
+}
+
+/* 게임 카드: 색색 메모지, 살짝 기울어짐 */
+.game-list > li:nth-child(3n + 1) .game-card {
+  background: #fff6b8;
+  transform: rotate(-1deg);
+}
+
+.game-list > li:nth-child(3n + 2) .game-card {
+  background: #ffe1d6;
+  transform: rotate(0.8deg);
+}
+
+.game-list > li:nth-child(3n) .game-card {
+  background: #dcefff;
+  transform: rotate(-0.4deg);
+}
+
+.game-list .game-card:hover {
+  transform: translateY(-4px) rotate(0deg);
+}
+
+.game-card__lid,
+.game-card__lid.has-cover {
+  background: rgb(255 255 255 / 55%);
+}
+
+.game-card__band {
+  background: transparent;
+  border: 0;
+}
+
+.game-card__title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  color: var(--ink);
+}
+
+.game-card__cat {
+  font-family: var(--font-label);
+}
+
+/* ---------- 홈: 칠판 ---------- */
+.board {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 1rem 0 0.5rem;
+  color: var(--chalk);
+}
+
+.board__kicker {
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  color: var(--chalk-yellow);
+}
+
+.board__title {
+  margin: 0.35rem 0 0.9rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 9vw, 5.6rem);
+  line-height: 0.98;
+  color: var(--chalk);
+}
+
+.board__title em {
+  font-style: normal;
+  color: var(--chalk-yellow);
+}
+
+.board__desc {
+  max-width: 34rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.08rem;
+  color: var(--chalk-dim);
+}
+
+.board .search-box__form {
+  background: rgb(0 0 0 / 18%);
+  border: 2px solid var(--chalk);
+  border-radius: 10px 14px 12px 9px;
+}
+
+.board .search-box__form input {
+  color: var(--chalk);
+}
+
+.board .search-box__form input::placeholder {
+  color: var(--chalk-dim);
+}
+
+.board .search-box__icon {
+  color: var(--chalk);
+}
+
+.board .search-box__suggest,
+.board .search-box__suggest * {
+  color: var(--chalk-dim);
+}
+
+.board .search-box__suggest button {
+  color: var(--chalk-yellow);
+  background: transparent;
+  border-color: var(--chalk-line);
+}
+
+.board__menu {
+  padding: 1.1rem 1.5rem 1.4rem;
+  border: 2px solid var(--chalk-line);
+  border-radius: 6px;
+  transform: rotate(1.2deg);
+  font-family: var(--font-display);
+}
+
+.board__menu-title {
+  margin-bottom: 0.35rem;
+  font-size: 2.3rem;
+  text-align: center;
+  color: var(--chalk-yellow);
+}
+
+.board__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__menu a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 1.85rem;
+  line-height: 1.6;
+  color: var(--chalk);
+  text-decoration: none;
+}
+
+.board__menu a:hover {
+  color: var(--chalk-yellow);
+}
+
+.board__menu i {
+  flex: 1;
+  border-bottom: 2px dotted var(--chalk-line);
+}
+
+/* 두 갈래 */
+.ways {
+  display: grid;
+  gap: 1rem;
+}
+
+.way {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1rem;
+  align-items: center;
+  padding: 1.25rem 1.4rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 4px;
+  box-shadow: var(--note-shadow);
+  transition: transform 0.15s;
+}
+
+.way--rules {
+  background: #fff6b8;
+  transform: rotate(-0.6deg);
+}
+
+.way--score {
+  background: #d9f0dd;
+  transform: rotate(0.6deg);
+}
+
+.way:hover {
+  transform: translateY(-3px) rotate(0deg);
+}
+
+.way__icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+}
+
+.way__title {
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  line-height: 1.1;
+}
+
+.way__desc {
+  color: var(--muted);
+}
+
+/* 점수 계산할 게임 고르기 */
+.score-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.score-pick__item {
+  display: grid;
+  padding: 0.35rem 1rem 0.45rem;
+  color: var(--chalk);
+  text-decoration: none;
+  border: 2px solid var(--chalk-line);
+  border-radius: 18px 22px 16px 20px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.score-pick__item strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.score-pick__item small {
+  font-family: var(--font-label);
+  color: var(--chalk-dim);
+}
+
+.score-pick__item:hover {
+  color: var(--chalk-yellow);
+  border-color: var(--chalk-yellow);
+}
+
+/* 카테고리: 분필 동그라미 */
+.cat-chip {
+  color: var(--chalk);
+  background: transparent;
+  border: 2px solid var(--chalk-line);
+  border-radius: 26px 22px 28px 20px;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+}
+
+.cat-chip:hover {
+  color: var(--chalk-yellow);
+  border-color: var(--chalk-yellow);
+  background: rgb(255 255 255 / 4%);
+}
+
+.cat-chip__icon {
+  color: var(--cat-chalk, var(--chalk));
+  background: transparent;
+  border: 0;
+}
+
+.cat-chip__count {
+  font-family: var(--font-label);
+  color: var(--ink);
+  background: var(--chalk-yellow);
+}
+
+/* 주사위 추천 · 룰 나눠 주기 */
+.pick {
+  background: rgb(0 0 0 / 16%);
+  border: 2px dashed var(--chalk-line);
+  box-shadow: none;
+}
+
+.pick p,
+.pick .roller__label {
+  color: var(--chalk-dim);
+}
+
+.contribute {
+  background: #ffe1d6;
+}
+
+.contribute__title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+}
+
+/* ---------- 상세: 탭 ---------- */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.25rem 0 1.4rem;
+  border-bottom: 2px dashed var(--chalk-line);
+}
+
+.tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: -2px;
+  padding: 0.45rem 1.1rem 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1.1;
+  color: var(--chalk-dim);
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 10px 12px 0 0;
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--chalk);
+}
+
+.tabs__tab.is-on {
+  color: var(--chalk-yellow);
+  border-color: var(--chalk-line);
+  border-bottom: 2px solid var(--board);
+}
+
+.rulebook__title,
+.rule-steps__title,
+.rulebook__heading {
+  font-family: var(--font-display);
+}
+
+.rulebook__title {
+  font-size: clamp(2.6rem, 6vw, 3.4rem);
+}
+
+.rule-steps__title {
+  font-size: 2rem;
+}
+
+/* ---------- 점수 계산기 ---------- */
+.score {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.score__intro {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--chalk);
+}
+
+.score__mode {
+  justify-self: start;
+  padding: 0.05rem 0.7rem;
+  font-family: var(--font-label);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--chalk-yellow);
+  border-radius: 12px 14px 10px 13px;
+}
+
+.score__panel {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.4rem 1.4rem 1.3rem;
+  border-radius: 3px;
+}
+
+.score__panel--rank {
+  background: #fff6b8;
+}
+
+.score__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.score__step {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--card);
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.score__empty {
+  color: var(--muted);
+}
+
+.score-tab .score__empty {
+  color: var(--chalk-dim);
+}
+
+.score-tab .score__panel .score__empty {
+  color: var(--muted);
+}
+
+.score__leader {
+  font-size: 1.1rem;
+}
+
+.score__leader strong {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--red);
+}
+
+.score__reset {
+  justify-self: end;
+}
+
+.score-tab {
+  display: grid;
+  gap: 2.5rem;
+}
+
+/* 참가자 */
+.players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.players__item {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  border-bottom: 2px solid var(--line);
+}
+
+.players__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.2rem;
+  font-family: var(--font-label);
+  font-size: 1.25rem;
+  background: transparent;
+  border: 0;
+}
+
+.players__input:focus {
+  outline: none;
+}
+
+.players__item:focus-within {
+  border-bottom-color: var(--red);
+}
+
+.players__remove,
+.history__del {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.players__remove:hover,
+.history__del:hover {
+  color: var(--red);
+  background: rgb(0 0 0 / 6%);
+}
+
+/* 판 결과 입력 */
+.round-form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.round-form__winner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.round-form__winner legend,
+.round-form__label {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-label);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.chip-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.95rem;
+  font-family: var(--font-label);
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--line);
+  border-radius: 16px 20px 15px 18px;
+  cursor: pointer;
+}
+
+.chip-radio input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip-radio.is-on {
+  color: var(--card);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.chip-radio:focus-within {
+  outline: 3px solid var(--mustard);
+}
+
+.record-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.4rem;
+}
+
+.record-filter .chip-radio {
+  color: var(--chalk);
+  border-color: var(--chalk-line);
+}
+
+.record-filter .chip-radio.is-on {
+  color: var(--ink);
+  background: var(--chalk-yellow);
+  border-color: var(--chalk-yellow);
+}
+
+.round-form__values {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.round-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.round-form__row > label {
+  min-width: 6.5rem;
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+}
+
+.round-form input[type="number"],
+.sheet__input {
+  width: 5.5rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 1.05rem;
+  text-align: right;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+.round-form input[type="number"]:focus,
+.sheet__input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.uno-help {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.round-form .uno-help input {
+  width: 6rem;
+  font-size: 0.95rem;
+  background: var(--paper);
+}
+
+/* 항목별 합산표 */
+.sheet-wrap {
+  overflow-x: auto;
+}
+
+.sheet {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.sheet th,
+.sheet td {
+  padding: 0.4rem 0.5rem;
+  text-align: center;
+  border-bottom: 1px dashed var(--line);
+}
+
+.sheet thead th {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sheet tbody th {
+  font-family: var(--font-label);
+  font-size: 1.1rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sheet small {
+  color: var(--muted);
+}
+
+/* 승패 버튼 */
+.tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.7rem;
+}
+
+.tally__btn {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.9rem 0.6rem;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px 14px 11px 15px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.tally__btn span {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.tally__btn small {
+  font-family: var(--font-label);
+  color: var(--muted);
+}
+
+.tally__btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.tally__btn--draw {
+  border-style: dashed;
+}
+
+/* 지난 판 */
+.history {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.15rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.history__no {
+  font-family: var(--font-label);
+  font-weight: 700;
+  color: var(--red);
+}
+
+.history__text {
+  flex: 1;
+  font-size: 0.97rem;
+}
+
+/* 순위표 */
+.standings {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.standings__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.standings__rank {
+  min-width: 2.8rem;
+  font-family: var(--font-label);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.standings__name {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.standings__score {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.standings__score small {
+  margin-left: 0.15rem;
+  font-size: 1.1rem;
+}
+
+.standings__row.is-first .standings__rank,
+.standings__row.is-first .standings__score {
+  color: var(--red);
+}
+
+.standings__row.is-first .standings__name {
+  text-decoration: underline wavy var(--red) 2px;
+  text-underline-offset: 6px;
+}
+
+.standings__flag {
+  padding: 0 0.5rem;
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--card);
+  background: var(--red);
+  border-radius: 10px;
+}
+
+/* ---------- 기록 ---------- */
+.records {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem 1.25rem;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  list-style: none;
+}
+
+.record {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.2rem 1.2rem 0.9rem;
+  border-radius: 3px;
+}
+
+.records > .record:nth-child(2n) {
+  transform: rotate(0.6deg);
+}
+
+.records > .record:nth-child(2n + 1) {
+  transform: rotate(-0.5deg);
+}
+
+.record__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.record__game {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+a.record__game:hover {
+  color: var(--red);
+}
+
+.record__date {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.record__winner strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--red);
+}
+
+.record__players {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.97rem;
+}
+
+.record__players li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted var(--line);
+}
+
+.record__memo {
+  font-family: var(--font-label);
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.record__actions {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.record__del {
+  color: var(--red);
+}
+
+.record__edit {
+  display: grid;
+  gap: 0.3rem;
+}
+
+/* ---------- 반응형 ---------- */
+@media (min-width: 860px) {
+  .board {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .ways {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav__link {
+    font-size: 1.3rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .board__menu {
+    transform: none;
+  }
+
+  .tabs__tab {
+    flex: 1;
+    justify-content: center;
+    font-size: 1.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .score__panel {
+    padding: 1.2rem 1rem 1rem;
+  }
+
+  .round-form__row > label {
+    min-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .way,
+  .tally__btn {
+    transition: none;
+  }
+}
+
+/* 작은 글씨는 읽기 쉬운 글꼴, 손글씨는 큰 제목에만 */
+.btn--ghost {
+  box-shadow: none;
+}
+
+.score__panel > .btn,
+.score__save > .btn {
+  justify-self: start;
+}
+
+.cat-chip__count {
+  padding: 0 0.45rem;
+  font-size: 0.85rem;
+  border-radius: 8px;
+}

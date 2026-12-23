@@ -5,6 +5,7 @@ import { GameListPage } from "./pages/GameListPage.jsx";
 import { GameDetailPage } from "./pages/GameDetailPage.jsx";
 import { GameNewPage } from "./pages/GameNewPage.jsx";
 import { GameEditPage } from "./pages/GameEditPage.jsx";
+import { RecordsPage } from "./pages/RecordsPage.jsx";
 import { AboutPage } from "./pages/AboutPage.jsx";
 import { NotFoundPage } from "./pages/NotFoundPage.jsx";
 
@@ -17,7 +18,8 @@ export const App = () => (
       <Route path="games/new" element={<GameNewPage />} />
       <Route path="games/:id" element={<GameDetailPage />} />
       <Route path="games/:id/edit" element={<GameEditPage />} />
-      <Route path="about" element={<AboutPage />} />
+      <Route path="records" element={<RecordsPage />} />
+      <Route path="about"element={<AboutPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes>

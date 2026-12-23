@@ -1,7 +1,7 @@
-# 🎲 룰북 — 보드게임 룰 가이드 (React SPA)
+# 🎲 룰북 — 보드게임 룰 설명 + 점수 계산 (React SPA)
 
-보드게임 룰을 **준비 · 진행 방법 · 승리 조건** 세 단계로 정리해서 보여 주는 사이트입니다.
-룰을 직접 등록 · 수정 · 삭제할 수 있고, 데이터는 Supabase에 저장됩니다.
+보드게임 카페 칠판 컨셉의 사이트입니다. 룰을 **준비 · 진행 방법 · 승리 조건**으로 정리해서 보여 주고,
+게임마다 맞는 방식으로 **점수를 계산**한 뒤 결과를 **기록장**에 저장합니다. 데이터는 Supabase에 저장됩니다.
 
 - **배포 URL**: https://jins03-1-2.vercel.app
 - **저장소**: https://github.com/JiNS03/1-2
@@ -31,12 +31,13 @@ npm run build             # 배포용 빌드 (dist/)
 - Supabase 준비: SQL Editor에서 `supabase/schema.sql` → `supabase/seed.sql` 순서로 실행합니다.
 - `.env`는 `.gitignore`에 들어 있어 커밋되지 않습니다. 배포 환경에서는 Vercel 대시보드의 Environment Variables에 같은 두 값을 등록합니다.
 
-## 라우트 (7개)
+## 라우트 (8개)
 | 경로 | 페이지 | 내용 |
 |---|---|---|
 | `/` | HomePage | 소개 + 최근 등록된 룰 3개 |
 | `/games` | GameListPage | 목록 + 검색 · 카테고리 · 난이도 · 인원 필터 |
-| `/games/:id` | GameDetailPage | 룰 상세 + 수정 · 삭제 |
+| `/games/:id` | GameDetailPage | [룰 보기] / [점수 계산] 탭 (`?tab=score`) + 수정 · 삭제 |
+| `/records` | RecordsPage | 점수 기록장 (게임별 필터 `?game=`) · 메모 수정 · 삭제 |
 | `/games/new` | GameNewPage | 룰 등록 폼 |
 | `/games/:id/edit` | GameEditPage | 룰 수정 폼 |
 | `/about` | AboutPage | 서비스 소개 · 데이터 흐름 |
@@ -135,6 +136,26 @@ useEffect(() => {
 | 수정 | `update(...).eq(id)` | 알림 → 상세로 이동 |
 | 삭제 | 확인 대화상자 → `delete().eq(id)` | 알림 → 목록으로 이동 |
 
+### 점수 기록 (`score_records` 테이블, `src/lib/recordsApi.js`)
+| 동작 | 호출 | 화면 |
+|---|---|---|
+| 저장 | `insert(...).select().single()` | 점수 계산 탭의 "결과 저장하고 새 게임" (메모 200자 검증 · 저장 중 표시) |
+| 목록 | `select * order by created_at desc` (게임별 `eq(game_id)`) | 상세의 "지난 기록", `/records` |
+| 수정 | 메모 `update(...).eq(id)` | 기록 카드의 "메모 고치기" |
+| 삭제 | 확인 대화상자 → `delete().eq(id)` | 기록 카드의 "지우기" |
+
+게임을 지우면 기록도 함께 지워집니다(`on delete cascade`).
+
+### 점수 계산 방식 (`src/lib/scoring.js`)
+| 방식 | 게임 | 계산 |
+|---|---|---|
+| 이긴 사람이 가져가기 | 루미큐브 · 우노 · 도미노 | 진 사람 손에 남은 점수를 이긴 사람이 가져감 (루미큐브는 진 사람 마이너스, 우노 500점 · 도미노 100점 목표, 우노 카드 점수 도우미) |
+| 항목별 합산 | 스플렌더 · 하모니즈 · 보난자 | 항목 점수 × 배수 합계 (스플렌더 귀족 ×3, 15점 도달 표시) |
+| 라운드 점수판 | 할리갈리 · 원카드 · 직접 올린 게임 | 판마다 점수 합산 (원카드는 낮을수록 1등) |
+| 승패 기록 | 오목 · 체스 · 윷놀이 · 마피아 · 아발론 | 이긴 사람 · 편 · 진영을 눌러 승수 집계 (무승부 지원) |
+
+진행 중인 점수판은 `useLocalState`(localStorage) 훅으로 새로고침해도 유지됩니다.
+
 - DB 컬럼은 snake_case, 앱 안에서는 camelCase를 씁니다(`toGame` / `toRow`).
 - 테이블에 길이 · 범위 CHECK 제약을 걸어서, 화면 검증을 우회해도 잘못된 값은 저장되지 않습니다.
 
@@ -153,7 +174,8 @@ useEffect(() => {
   - 핸들러는 `useCallback`으로 고정합니다.
 
 ## 테스트
-`npm test` → **24개 통과** (Vitest)
+`npm test` → **40개 통과** (Vitest)
+- `scoring.test.jsx`: 게임별 점수 계산, 기록 CRUD, 점수판 입력 검증 → 순위 렌더링
 - `lib.test.js`: 검증, 필터, DB 매핑, 임시 저장소 CRUD, 포맷
 - `components.test.jsx`:
   - `AsyncView`의 4가지 상태

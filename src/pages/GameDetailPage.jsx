@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useGame } from "../hooks/useGame.js";
 import { useMutation } from "../hooks/useMutation.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -10,6 +10,13 @@ import { Button } from "../components/Button.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { RuleBook } from "../components/RuleBook.jsx";
+import { ScoreTab } from "../components/ScoreTab.jsx";
+import { Icon } from "../components/Icon.jsx";
+
+const TABS = [
+  { id: "rules", label: "룰 보기", icon: "play" },
+  { id: "score", label: "점수 계산", icon: "win" },
+];
 
 /** /games/:id — 룰 상세 + 수정 · 삭제 */
 export const GameDetailPage = () => {
@@ -18,6 +25,8 @@ export const GameDetailPage = () => {
   const location = useLocation();
   const { show } = useToast();
   const { game, status, error, reload } = useGame(id);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "score" ? "score" : "rules";
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const remove = useMutation(gamesApi.remove);
@@ -64,11 +73,39 @@ export const GameDetailPage = () => {
             </div>
           </div>
 
-          <RuleBook game={game} />
-          <p className="detail-date">
-            등록 {formatDate(game.createdAt)}
-            {game.updatedAt && game.updatedAt !== game.createdAt && ` · 수정 ${formatDate(game.updatedAt)}`}
-          </p>
+          <div className="tabs" role="tablist" aria-label={`${game.title} 보기`}>
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                id={`tab-${t.id}`}
+                aria-selected={tab === t.id}
+                aria-controls={`panel-${t.id}`}
+                className={`tabs__tab${tab === t.id ? " is-on" : ""}`}
+                onClick={() => setParams(t.id === "rules" ? {} : { tab: t.id }, { replace: true })}
+              >
+                <Icon name={t.icon} size={20} /> {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+            {tab === "score" ? (
+              <>
+                <h1 className="score-heading">{game.title} 점수 계산</h1>
+                <ScoreTab game={game} />
+              </>
+            ) : (
+              <>
+                <RuleBook game={game} />
+                <p className="detail-date">
+                  등록 {formatDate(game.createdAt)}
+                  {game.updatedAt && game.updatedAt !== game.createdAt && ` · 수정 ${formatDate(game.updatedAt)}`}
+                </p>
+              </>
+            )}
+          </div>
 
           <ConfirmDialog
             open={confirmOpen}
