@@ -8,7 +8,7 @@ export const NotFoundPage = () => {
   return (
     <div className="not-found">
       <p className="not-found__code">404</p>
-      <EmptyState icon="🗺️" message={`'${pathname}' 페이지를 찾을 수 없습니다.`} action={<Button to="/">홈으로</Button>} />
+      <EmptyState icon="map" message={`'${pathname}' 페이지를 찾을 수 없습니다.`} action={<Button to="/">홈으로</Button>} />
     </div>
   );
 };

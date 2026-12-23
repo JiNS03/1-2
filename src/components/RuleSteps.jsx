@@ -1,4 +1,5 @@
 import { parseRuleText } from "../lib/format.js";
+import { Icon } from "./Icon.jsx";
 
 /**
  * 룰 한 단락 (목표 / 준비 / 차례 진행 / 특수 규칙 / 끝 · 승리 / 팁 / 예시)
@@ -7,13 +8,14 @@ import { parseRuleText } from "../lib/format.js";
  * - image가 있으면 설명 그림을 함께 보여 준다.
  * - 내용이 없으면 placeholder (미리보기용)
  */
-export const RuleSteps = ({ icon, title, text, image, tone = "setup", plain = false, placeholder = "아직 작성하지 않았습니다." }) => {
+export const RuleSteps = ({ icon, title, text, image, number, tone = "setup", plain = false, placeholder = "아직 작성하지 않았습니다." }) => {
   const blocks = parseRuleText(text);
   return (
     <section className={`rule-steps rule-steps--${tone}${image ? " rule-steps--with-image" : ""}`}>
       <h3 className="rule-steps__title">
-        <span className="rule-steps__icon" aria-hidden="true">
-          {icon}
+        {number != null && <span className="rule-steps__chapter">{number}</span>}
+        <span className="rule-steps__icon">
+          <Icon name={icon} size={20} />
         </span>
         {title}
       </h3>

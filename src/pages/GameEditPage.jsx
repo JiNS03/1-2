@@ -33,7 +33,7 @@ export const GameEditPage = () => {
         error={error}
         onRetry={reload}
         isEmpty={!game}
-        empty={<EmptyState icon="🧐" message="수정할 게임을 찾을 수 없습니다." action={<Button to="/games">목록으로</Button>} />}
+        empty={<EmptyState icon="search" message="수정할 게임을 찾을 수 없습니다." action={<Button to="/games">목록으로</Button>} />}
       >
         {() => (
           <GameForm

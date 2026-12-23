@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { useMutation } from "../hooks/useMutation.js";
 import { checkImage, uploadImage } from "../lib/gamesApi.js";
 import { Spinner } from "./Spinner.jsx";
+import { Icon } from "./Icon.jsx";
 
 /**
  * 사진 한 장 고르기 · 올리기
@@ -39,8 +40,8 @@ export const ImageField = ({ label, name, value, onChange, onBusy, hint, disable
         {value ? (
           <img src={value} alt={`${label} 미리보기`} className="image-field__preview" />
         ) : (
-          <span className="image-field__empty" aria-hidden="true">
-            🖼️
+          <span className="image-field__empty">
+            <Icon name="image" size={30} strokeWidth={1.6} />
           </span>
         )}
         {upload.pending && (

@@ -74,7 +74,7 @@ export const GameListPage = () => {
               <GameList games={visible} />
             ) : (
               <EmptyState
-                icon="🔍"
+                icon="search"
                 message="조건에 맞는 게임이 없습니다."
                 action={
                   <div className="state__actions">

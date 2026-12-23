@@ -36,7 +36,7 @@ export const DiceRoller = ({ games }) => {
       <div className="roller__stage">
         <div className="roller__dice">
           <Dice value={faces[0]} size={56} rolling={rolling} />
-          <Dice value={faces[1]} size={56} rolling={rolling} color="#e8735a" pipColor="#fff" className="dice--delay" />
+          <Dice value={faces[1]} size={56} rolling={rolling} color="#c8402f" pipColor="#f6ecd6" className="dice--delay" />
         </div>
         <Button onClick={roll} disabled={rolling || games.length === 0}>
           {rolling ? "데굴데굴…" : picked ? "한 번 더 굴리기" : "주사위 굴리기"}

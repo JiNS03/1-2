@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Icon } from "./Icon.jsx";
 
 /**
  * 홈 검색창: 입력 후 Enter(또는 버튼) → /games?query=검색어 로 이동
@@ -27,8 +28,8 @@ export const SearchBox = ({ placeholder = "게임 이름 검색", suggestions = 
         <label htmlFor="home-search" className="sr-only">
           게임 검색
         </label>
-        <span className="search-box__icon" aria-hidden="true">
-          🔍
+        <span className="search-box__icon">
+          <Icon name="search" size={20} />
         </span>
         <input
           id="home-search"

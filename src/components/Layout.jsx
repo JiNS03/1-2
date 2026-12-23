@@ -33,8 +33,10 @@ const LayoutView = () => (
     <header className="site-header">
       <div className="container site-header__inner">
         <NavLink to="/" className="logo">
-          <Dice value={5} size={28} color="#e8735a" pipColor="#fff" />
-          <span>룰북</span>
+          <Dice value={5} size={30} color="#c8402f" pipColor="#f6ecd6" />
+          <span className="logo__text">
+            룰북<small>BOARD GAME RULES</small>
+          </span>
         </NavLink>
         <nav aria-label="주요 메뉴">
           <ul className="nav">

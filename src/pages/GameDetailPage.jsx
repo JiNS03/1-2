@@ -45,7 +45,7 @@ export const GameDetailPage = () => {
       loadingMessage="룰을 불러오는 중입니다…"
       isEmpty={!game}
       empty={
-        <EmptyState icon="🧐" message="해당 게임을 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다." action={<Button to="/games">목록으로</Button>} />
+        <EmptyState icon="search" message="해당 게임을 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다." action={<Button to="/games">목록으로</Button>} />
       }
     >
       {() => (
